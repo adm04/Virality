@@ -48,10 +48,15 @@ def card_caption(rank: int, p: Post, a: dict) -> str:
     return text[:CAPTION_LIMIT]
 
 
-def brief_message(p: Post, a: dict) -> str:
+def brief_message(p: Post, a: dict, include_description: bool = True) -> str:
     parts = [f"<b>🧠 Why it went viral (@{e(p.owner)})</b>",
              e(a.get("hook_analysis", "")),
              _bullets(a.get("why_viral", []))]
+    if include_description and p.caption:
+        desc = p.caption.strip()
+        if len(desc) > 600:
+            desc = desc[:599] + "…"
+        parts += ["", "<b>📄 Original description</b>", f"<i>{e(desc)}</i>"]
     if a.get("twist_angle"):
         parts += ["", "<b>🎯 Your twist</b>", e(a["twist_angle"])]
     if a.get("hooks"):
@@ -72,18 +77,35 @@ def brief_message(p: Post, a: dict) -> str:
 
 
 class TelegramSender:
-    def __init__(self, token: str | None, chat_id: str | None, dry_run: bool, thumbnails: bool):
-        self.token, self.chat_id, self.dry_run, self.thumbnails = token, chat_id, dry_run, thumbnails
+    def __init__(
+        self,
+        token: str | None,
+        chat_id: str | None,
+        dry_run: bool,
+        thumbnails: bool,
+        include_description: bool = True,
+        header_sticker: str = "",
+        no_picks_sticker: str = "",
+    ):
+        self.token = token
+        self.chat_id = chat_id
+        self.dry_run = dry_run
+        self.thumbnails = thumbnails
+        self.include_description = include_description
+        self.header_sticker = (header_sticker or "").strip()
+        self.no_picks_sticker = (no_picks_sticker or "").strip()
         if not dry_run and not (token and chat_id):
             raise SystemExit("TELEGRAM_BOT_TOKEN / TELEGRAM_CHAT_ID missing. Add them or use --dry-run.")
 
     def _call(self, method: str, payload: dict) -> None:
         if self.dry_run:
             print(f"\n──── [{method}] " + "─" * 50)
-            print(payload.get("caption") or payload.get("text"))
+            print(payload.get("caption") or payload.get("text") or payload.get("sticker"))
             return
-        r = requests.post(TG.format(token=self.token, method=method),
-                          json={"chat_id": self.chat_id, "parse_mode": "HTML", **payload}, timeout=30)
+        body = {"chat_id": self.chat_id, **payload}
+        if "text" in payload or "caption" in payload:
+            body.setdefault("parse_mode", "HTML")
+        r = requests.post(TG.format(token=self.token, method=method), json=body, timeout=30)
         if not r.ok:
             log.warning("Telegram %s failed: %s", method, r.text[:300])
             if method == "sendPhoto":  # bad/expired thumbnail URL → retry as text
@@ -91,7 +113,14 @@ class TelegramSender:
                                            "disable_web_page_preview": True})
         time.sleep(1)  # stay well under Telegram rate limits
 
+    def send_sticker(self, sticker: str) -> None:
+        if sticker:
+            self._call("sendSticker", {"sticker": sticker})
+
     def send_header(self, niche: str, count: int, scanned: int) -> None:
+        sticker = self.header_sticker if count else (self.no_picks_sticker or self.header_sticker)
+        if sticker:
+            self.send_sticker(sticker)
         if count:
             text = (f"<b>📈 Daily viral digest — {e(niche)}</b>\n"
                     f"Scanned {scanned} posts · {count} breakout picks below 👇")
@@ -106,5 +135,7 @@ class TelegramSender:
             self._call("sendPhoto", {"photo": p.thumbnail, "caption": cap})
         else:
             self._call("sendMessage", {"text": cap, "disable_web_page_preview": False})
-        self._call("sendMessage", {"text": brief_message(p, analysis),
-                                   "disable_web_page_preview": True})
+        self._call("sendMessage", {
+            "text": brief_message(p, analysis, include_description=self.include_description),
+            "disable_web_page_preview": True,
+        })

@@ -45,3 +45,6 @@ ai:
 
 telegram:
   send_thumbnails: true
+  include_description: true          # include the original IG post caption/description in the brief
+  header_sticker: ""                 # optional Telegram sticker file_id or .webp/.tgs URL before digest
+  no_picks_sticker: ""               # optional Telegram sticker file_id or URL when nothing broke out

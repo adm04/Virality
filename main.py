@@ -56,8 +56,16 @@ def main() -> None:
         ranked = sorted(posts, key=lambda p: p.virality, reverse=True)
         Path(args.export).write_text(json.dumps([p.to_dict() for p in ranked], indent=2), encoding="utf-8")
 
-    tg = TelegramSender(os.getenv("TELEGRAM_BOT_TOKEN"), os.getenv("TELEGRAM_CHAT_ID"),
-                        dry_run=args.dry_run, thumbnails=cfg["telegram"]["send_thumbnails"])
+    tg_cfg = cfg.get("telegram", {})
+    tg = TelegramSender(
+        os.getenv("TELEGRAM_BOT_TOKEN"),
+        os.getenv("TELEGRAM_CHAT_ID"),
+        dry_run=args.dry_run,
+        thumbnails=tg_cfg.get("send_thumbnails", True),
+        include_description=tg_cfg.get("include_description", True),
+        header_sticker=tg_cfg.get("header_sticker", ""),
+        no_picks_sticker=tg_cfg.get("no_picks_sticker", ""),
+    )
     tg.send_header(cfg["niche"], len(picks), len(posts))
 
     gemini_key = os.getenv("GEMINI_API_KEY")

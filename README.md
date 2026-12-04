@@ -1,4 +1,12 @@
-# IG Viral Bot
+# IG Viral Bot 🚀
+
+![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?style=for-the-badge&logo=python&logoColor=white)
+![Daily Viral Digest](https://img.shields.io/github/actions/workflow/status/adm04/go-viral/daily.yml?label=Daily%20Digest&style=for-the-badge&logo=githubactions&logoColor=white)
+![Apify](https://img.shields.io/badge/Scraper-Apify-00C2B2?style=for-the-badge&logo=apify&logoColor=white)
+![Gemini](https://img.shields.io/badge/AI-Gemini%20Flash-8E75B2?style=for-the-badge&logo=googlegemini&logoColor=white)
+![Telegram](https://img.shields.io/badge/Delivery-Telegram-26A5E4?style=for-the-badge&logo=telegram&logoColor=white)
+
+> **Description:** Automated Instagram virality radar & AI recreation-brief generator. Scrapes niche reels/posts via Apify, ranks breakout outliers against creator baselines, analyses hooks/angles with Gemini, and sends a daily digest (with stickers, thumbnails, and original captions) to Telegram.
 
 Every morning it scrapes Instagram reels and posts in your niche (via Apify), finds the ones that
 **broke out**, has Gemini explain why they worked, and sends you a recreation brief **with your own twist**
@@ -56,6 +64,9 @@ scores. Use this to tune `config.yaml`.
 
 - **Nothing coming through?** Lower `min_outlier_score` (try 1.8) or `min_views`.
 - **Too much noise?** Raise `min_outlier_score` to 4+.
+- **Stickers & original description (`telegram` section):**
+  - Set `telegram.header_sticker` / `telegram.no_picks_sticker` to any Telegram sticker `file_id` (forward a sticker to `@idbot` or `@JsonDumpBot` on Telegram to get its ID) or `.webp`/`.tgs` URL.
+  - `telegram.include_description: true` includes the original Instagram post's caption/description in the Telegram brief.
 - **Apify cost** ≈ (accounts × `posts_per_account` + hashtags × `posts_per_hashtag`) per run.
   5 accounts × 20 + 2 × 20 = 140 results/day ≈ 4,200/month. That's near the $5 free credit, so
   run every 2 days (`cron: "17 3 */2 * *"`) or trim `posts_per_account` if you add more accounts.
