@@ -14,6 +14,7 @@ const { handleLibrary } = require('./routes/library');
 const { handleAuth } = require('./routes/auth');
 const { handleAI } = require('./routes/ai');
 const { handleTrends } = require('./routes/trends');
+const { handleLiveRoute } = require('./routes/live');
 
 const PORT = process.env.PORT || 3000;
 const ROOT_DIR = path.join(__dirname, '..');
@@ -59,6 +60,9 @@ const server = http.createServer((req, res) => {
     if (url.pathname.startsWith('/api/trends')) {
       const sub = url.pathname.replace(/^\/api\/trends\/?/, '');
       return handleTrends(req, res, sub);
+    }
+    if (url.pathname.startsWith('/api/live')) {
+      return handleLiveRoute(req, res, url.pathname.slice('/api/live/'.length));
     }
     if (url.pathname === '/api/health') {
       return handleHealth(req, res);

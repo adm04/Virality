@@ -21,7 +21,7 @@
 
   <!-- Lucide Icons Official Script -->
 
-  <link rel="stylesheet" href="style.css?v=20261207-ws4">
+  <link rel="stylesheet" href="style.css?v=20261207-live1">
 </head>
 <body>
 
@@ -119,6 +119,11 @@
         <div class="nav-group">
           <span class="nav-group-label">Tools</span>
           <nav class="nav-stack">
+            <button class="nav-item" data-tooltip="Analyse a video" id="nav-sidebar-analyze" aria-label="Analyse a video" type="button">
+              <svg class="hgi hgi-video" viewBox="0 0 24 24" fill="none"><path d="M2 11C2 7.70017 2 6.05025 3.02513 5.02513C4.05025 4 5.70017 4 9 4H10C13.2998 4 14.9497 4 15.9749 5.02513C17 6.05025 17 7.70017 17 11V13C17 16.2998 17 17.9497 15.9749 18.9749C14.9497 20 13.2998 20 10 20H9C5.70017 20 4.05025 20 3.02513 18.9749C2 17.9497 2 16.2998 2 13V11Z" stroke="currentColor" stroke-width="1.5"/><path d="M17 8.90585L17.1259 8.80196C19.2417 7.05623 20.2996 6.18336 21.1498 6.60482C22 7.02628 22 8.42355 22 11.2181V12.7819C22 15.5765 22 16.9737 21.1498 17.3952C20.2996 17.8166 19.2417 16.9438 17.1259 15.198L17 15.0941" stroke="currentColor" stroke-linecap="round" stroke-width="1.5"/></svg>
+              <span class="nav-label">Analyse video</span>
+            </button>
+
             <button class="nav-item" data-tooltip="Channel Outlier Scanner" id="nav-sidebar-scanner" aria-label="Channel Outlier Scanner" type="button">
               <svg class="hgi hgi-scan" viewBox="0 0 24 24" fill="none"><path d="M6 12H18" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M8 21C7.07069 21 6.60603 21 6.21964 20.9231C4.63288 20.6075 3.39249 19.3671 3.07686 17.7804C3 17.394 3 16.9293 3 16M16 21C16.9293 21 17.394 21 17.7804 20.9231C19.3671 20.6075 20.6075 19.3671 20.9231 17.7804C21 17.394 21 16.9293 21 16M8 3C7.07069 3 6.60603 3 6.21964 3.07686C4.63288 3.39249 3.39249 4.63288 3.07686 6.21964C3 6.60603 3 7.07069 3 8M16 3C16.9293 3 17.394 3 17.7804 3.07686C19.3671 3.39249 20.6075 4.63288 20.9231 6.21964C21 6.60603 21 7.07069 21 8" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></svg>
               <span class="nav-label">Channel scan</span>
@@ -1172,6 +1177,25 @@
   </div>
 
   <!-- ================= CHANNEL OUTLIER INSPECTOR MODAL ================= -->
+  <div class="modal-overlay" id="analyze-modal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="analyze-modal-title">
+    <div class="modal-card analyze-card">
+      <div class="modal-header">
+        <div class="modal-title-wrap">
+          <div>
+            <h3 class="modal-title" id="analyze-modal-title">Analyse a video</h3>
+            <p class="modal-desc">Transcript, hook and structure of any public Reel or YouTube video.</p>
+          </div>
+        </div>
+        <button class="modal-close" id="close-analyze-modal" aria-label="Close" type="button">×</button>
+      </div>
+      <form class="analyze-form" id="analyze-form" onsubmit="return false;">
+        <input type="url" id="analyze-url-input" class="form-input" placeholder="Paste a Reel or YouTube link" autocomplete="off" required>
+        <button class="btn btn-primary" id="btn-run-analyze" type="submit"><span>Analyse</span></button>
+      </form>
+      <div class="analyze-result" id="analyze-result" aria-live="polite"></div>
+    </div>
+  </div>
+
   <div class="modal-overlay" id="channel-inspector-modal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="channel-modal-title">
     <div class="modal-card channel-inspector-card">
       <div class="modal-header">
@@ -1190,11 +1214,15 @@
       <!-- Channel Search Bar -->
       <div class="channel-search-bar" style="display: flex; gap: 8px; margin-bottom: 16px;">
         <div class="channel-input-wrap" style="flex: 1; position: relative;">
-          <input type="text" id="channel-handle-input" class="form-input" placeholder="e.g. Fireship, MrBeast, AlexHormozi, MKBHD" value="Fireship" style="padding-left: 12px;">
+          <input type="text" id="channel-handle-input" class="form-input" placeholder="@handle" style="padding-left: 12px;">
         </div>
+        <select id="channel-platform-select" class="form-select" style="width: auto;" aria-label="Platform">
+          <option value="youtube">YouTube</option>
+          <option value="instagram">Instagram</option>
+        </select>
         <button class="btn btn-primary" id="btn-run-channel-scan" type="button">
           <svg class="hgi hgi-search" viewBox="0 0 24 24" fill="none"><path d="M17 17L21 21" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M19 11C19 6.58172 15.4183 3 11 3C6.58172 3 3 6.58172 3 11C3 15.4183 6.58172 19 11 19C15.4183 19 19 15.4183 19 11Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></svg>
-          <span>Scan Channel</span>
+          <span>Scan</span>
         </button>
       </div>
 
@@ -1429,6 +1457,6 @@
   <div class="toast-container" id="toast-container" aria-live="polite" role="status"></div>
 
   <!-- STANDALONE MASTER JAVASCRIPT BUNDLE -->
-  <script src="app.js?v=20261207-ws4"></script>
+  <script src="app.js?v=20261207-live1"></script>
 </body>
 </html>

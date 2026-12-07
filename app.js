@@ -770,9 +770,163 @@
         ...live,
         ...VantageTrendsData.SEED_TRENDS.filter(t => !known.has(t.id))
       ];
+      mergeLiveTrends();
       renderTrendingSection();
     } catch (e) {
       // No feed yet (first deploy, or opened from disk): seed trends stay as they are.
+    }
+  }
+
+  // ================= LIVE CREATOR DATA (server/live.js) =================
+  // Your competitor list is yours: it starts empty, you add and remove creators,
+  // and every number on a card comes from the platform, refreshed every 15 minutes.
+  const LIVE_REFRESH_MS = 15 * 60 * 1000;
+  const SUGGESTED_CREATORS = [
+    { handle: 'mkbhd', platform: 'youtube' }, { handle: 'Fireship', platform: 'youtube' },
+    { handle: 'AlexHormozi', platform: 'youtube' }, { handle: 'farmley', platform: 'instagram' },
+    { handle: 'komalpandey', platform: 'instagram' }
+  ];
+  const compact = n => (n || n === 0) ? Intl.NumberFormat('en', { notation: 'compact', maximumFractionDigits: 1 }).format(n) : '–';
+
+  const Live = {
+    status: { youtube: false, instagram: false, analysis: false },
+    img(u) { return u ? `${VantageConfig.API_BASE}/live/image?u=${encodeURIComponent(u)}` : ''; },
+    async call(path, opts = {}) {
+      const res = await fetch(`${VantageConfig.API_BASE}/live/${path}`, { ...opts, headers: VantageAPI.getHeaders() });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) { const e = new Error(data.error || 'Live data is unavailable.'); e.status = res.status; throw e; }
+      return data;
+    },
+    async loadStatus() { try { this.status = await this.call('status'); } catch (e) {} return this.status; },
+    creator(platform, handle) { return this.call(`creator?${new URLSearchParams({ platform, handle })}`); },
+    analyze(url) { return this.call('analyze', { method: 'POST', body: JSON.stringify({ url }) }); }
+  };
+
+  // Shape a /live/creator response into a competitor card.
+  function competitorFromLive(d) {
+    const top = (d.outliers && d.outliers[0]) || null;
+    return {
+      id: `${d.platform}:${d.handle.toLowerCase()}`,
+      name: d.name, handle: d.handle, platform: d.platform, avatar: d.avatar,
+      followers: `${compact(d.followers)} ${d.platform === 'youtube' ? 'subs' : 'followers'}`,
+      baselineViews: compact(d.baseline),
+      avatarText: (d.name || d.handle).replace('@', '').slice(0, 2).toUpperCase(),
+      live: true, fetchedAt: Date.now(), error: '',
+      topOutlier: top
+        ? { title: top.title || '(no caption)', views: compact(top.views), multiplier: `${top.multiplier}×`, url: top.url, thumbnail: top.thumbnail }
+        : { title: 'No breakout post in the latest uploads.', views: '', multiplier: '', url: '' },
+      outliers: (d.outliers || []).slice(0, 6).map(p => ({
+        id: p.id, title: p.title || '(no caption)', url: p.url, thumbnail: p.thumbnail,
+        views: p.views, multiplier: p.multiplier, published: p.published
+      }))
+    };
+  }
+
+  // Live competitor outliers become posts in the Trending feed.
+  function liveTrendsFromCompetitors() {
+    return getTrackedCompetitors().filter(c => c.live).flatMap(c => (c.outliers || []).map(p => ({
+      id: `live-${c.platform}-${p.id}`,
+      live: true, url: p.url, thumbnail: p.thumbnail,
+      channel_handle: c.handle, topic: c.name, title: p.title, niche: 'tracked',
+      platform: c.platform === 'youtube' ? 'youtube' : 'reels',
+      platformName: c.platform === 'youtube' ? 'YouTube' : 'Instagram',
+      views: compact(p.views), baseline: c.baselineViews,
+      outlierMultiplier: `${p.multiplier}×`, outlierScore: Math.min(99, Math.round(50 + p.multiplier * 5)),
+      growth: `+${Math.round((p.multiplier - 1) * 100)}%`,
+      signals: {}, whyTrending: [], tags: []
+    })));
+  }
+
+  function mergeLiveTrends() {
+    const live = liveTrendsFromCompetitors();
+    const ids = new Set(live.map(t => t.id));
+    const rest = VantageTrendsData.SEED_TRENDS.filter(t => !ids.has(t.id) && !String(t.id).startsWith('live-'));
+    VantageTrendsData.SEED_TRENDS = [...live.sort((a, b) => parseFloat(b.outlierMultiplier) - parseFloat(a.outlierMultiplier)), ...rest];
+  }
+
+  async function refreshCompetitor(c, force = false) {
+    if (!force && c.live && Date.now() - (c.fetchedAt || 0) < LIVE_REFRESH_MS) return c;
+    try {
+      const fresh = competitorFromLive(await Live.creator(c.platform, c.handle));
+      const list = getTrackedCompetitors().map(x => x.id === c.id ? fresh : x);
+      saveTrackedCompetitors(list);
+      return fresh;
+    } catch (e) {
+      const list = getTrackedCompetitors().map(x => x.id === c.id ? { ...x, error: e.message } : x);
+      saveTrackedCompetitors(list);
+      return null;
+    }
+  }
+
+  async function refreshAllCompetitors(force = false) {
+    const list = getTrackedCompetitors();
+    for (const c of list) await refreshCompetitor(c, force); // one at a time: kinder to API quotas
+    mergeLiveTrends();
+    renderCompetitorSection();
+    renderTrendingSection();
+  }
+
+  let liveTimer = null;
+  async function startLiveData() {
+    if (liveTimer) return refreshAllCompetitors();
+    liveTimer = true;
+    await Live.loadStatus();
+    refreshAllCompetitors();
+    liveTimer = setInterval(() => refreshAllCompetitors(), LIVE_REFRESH_MS);
+  }
+
+  // ---------- Video analysis panel ----------
+  function openAnalyzeModal(url) {
+    const modal = document.getElementById('analyze-modal');
+    if (!modal) return;
+    modal.classList.add('active');
+    modal.setAttribute('aria-hidden', 'false');
+    const input = document.getElementById('analyze-url-input');
+    if (url) { input.value = url; runVideoAnalysis(url); } else { input.focus(); }
+  }
+
+  function closeAnalyzeModal() {
+    const modal = document.getElementById('analyze-modal');
+    modal?.classList.remove('active');
+    modal?.setAttribute('aria-hidden', 'true');
+  }
+
+  async function runVideoAnalysis(url) {
+    const out = document.getElementById('analyze-result');
+    if (!out || !url) return;
+    out.innerHTML = `<p class="analyze-loading">Watching the video. This takes 20–60 seconds.</p>`;
+    try {
+      const a = await Live.analyze(url.trim());
+      const list = (items, fn) => (items || []).length ? `<ul>${items.map(fn).join('')}</ul>` : '<p class="analyze-empty">None found.</p>';
+      out.innerHTML = `
+        <section class="analyze-block analyze-hook">
+          <h4>Hook <span class="outlier-chip">${escapeHtml(a.hook?.type || '')}</span></h4>
+          <p class="analyze-hook-text">${escapeHtml(a.hook?.text || '')}</p>
+          <p class="analyze-sub">${escapeHtml(a.hook?.why_it_works || '')}</p>
+        </section>
+        <section class="analyze-block">
+          <h4>Structure</h4>
+          ${list(a.structure, s => `<li><span class="analyze-t">${escapeHtml(s.t)}</span><span><strong>${escapeHtml(s.beat)}</strong> ${escapeHtml(s.purpose || '')}</span></li>`)}
+          <p class="analyze-sub">${escapeHtml(a.pacing || '')}</p>
+        </section>
+        <section class="analyze-block">
+          <h4>What keeps people watching</h4>
+          ${list(a.retention_tricks, t => `<li>${escapeHtml(t)}</li>`)}
+          ${a.cta ? `<p class="analyze-sub"><strong>CTA:</strong> ${escapeHtml(a.cta)}</p>` : ''}
+        </section>
+        <section class="analyze-block">
+          <h4>Make a better version</h4>
+          ${list(a.remake, t => `<li>${escapeHtml(t)}</li>`)}
+        </section>
+        <details class="analyze-block analyze-transcript">
+          <summary>Transcript</summary>
+          ${(a.transcript || []).length
+            ? a.transcript.map(l => `<p><span class="analyze-t">${escapeHtml(l.t)}</span>${escapeHtml(l.text)}</p>`).join('')
+            : '<p class="analyze-empty">No speech in this video.</p>'}
+          ${(a.on_screen_text || []).length ? `<p class="analyze-sub"><strong>On screen:</strong> ${a.on_screen_text.map(escapeHtml).join(' · ')}</p>` : ''}
+        </details>`;
+    } catch (e) {
+      out.innerHTML = `<p class="analyze-error">${escapeHtml(e.status === 401 ? 'Sign in to analyse videos.' : e.message)}</p>`;
     }
   }
 
@@ -804,9 +958,9 @@
         <span class="story-ring"><span class="story-avatar">+</span></span>
         <span class="story-name">Add</span>
       </button>` + comps.map(c => `
-      <button class="story" data-handle="${escapeHtml(c.handle)}" type="button" title="${escapeHtml(c.name)}">
-        <span class="story-ring ${c.platform === 'youtube' ? 'yt' : 'ig'}"><span class="story-avatar">${escapeHtml(c.avatarText || c.name.slice(0, 2).toUpperCase())}</span></span>
-        <span class="story-name">${escapeHtml(c.name)}</span>
+      <button class="story" data-handle="${escapeHtml(c.handle)}" data-platform="${escapeHtml(c.platform)}" type="button" title="${escapeHtml(c.name || c.handle)}">
+        <span class="story-ring ${c.platform === 'youtube' ? 'yt' : 'ig'}">${avatarHtml(c, 'story-avatar')}</span>
+        <span class="story-name">${escapeHtml(c.name || c.handle)}</span>
       </button>`).join('');
     document.getElementById('story-add')?.addEventListener('click', () => {
       revealSection('section-competitors');
@@ -817,7 +971,7 @@
       const input = document.getElementById('channel-handle-input');
       if (input) input.value = handle.replace('@', '');
       openChannelInspector();
-      runChannelScan(handle);
+      runChannelScan(handle, b.dataset.platform);
     }));
     renderProfileCard();
   }
@@ -907,19 +1061,19 @@
             <span class="post-avatar">${escapeHtml(((t.channel_handle || t.topic || '?').replace('@', '')[0] || '?').toUpperCase())}</span>
             <div class="post-id">
               <div class="post-author">${escapeHtml(t.channel_handle || t.topic)}</div>
-              <div class="post-meta">${escapeHtml([t.platformName, t.live ? 'Live' : ''].filter(Boolean).join(' · '))}</div>
+              <div class="post-meta">${escapeHtml(t.platformName || '')}${t.live ? ' · <span class="live-dot">Live</span>' : ' · <span class="sample-tag">Sample</span>'}</div>
             </div>
             <span class="outlier-chip">${escapeHtml(t.outlierMultiplier || String(t.outlierText || '').replace(' Outlier', '') || t.outlierScore || '')}</span>
           </div>
-          ${t.thumbnail ? `<img class="post-thumb" src="${escapeHtml(t.thumbnail)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">` : ''}
+          ${t.thumbnail ? `<img class="post-thumb" src="${escapeHtml(t.live ? Live.img(t.thumbnail) : t.thumbnail)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">` : ''}
           <p class="post-text">${escapeHtml(t.title || t.topic)}</p>
           <p class="post-stats"><strong>${escapeHtml(t.views)}</strong> views · usually ${escapeHtml(t.baseline)}</p>
 
           <div class="trend-card-actions">
-            <button class="btn btn-secondary btn-sm btn-why-trending" data-id="${t.id}" type="button">
+            ${t.url ? `<button class="btn btn-secondary btn-sm btn-analyze-video" data-url="${escapeHtml(t.url)}" type="button"><span>Analyse</span></button>` : `<button class="btn btn-secondary btn-sm btn-why-trending" data-id="${t.id}" type="button">
               <svg class="hgi hgi-info" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M12 16V12" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M12.125 8.25H12M12.25 8.25C12.25 8.11193 12.1381 8 12 8C11.8619 8 11.75 8.11193 11.75 8.25C11.75 8.38807 11.8619 8.5 12 8.5C12.1381 8.5 12.25 8.38807 12.25 8.25Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></svg>
               <span>Why it worked</span>
-            </button>
+            </button>`}
             <button class="btn btn-primary btn-sm btn-generate-ideas" data-id="${t.id}" type="button">
               <svg class="hgi hgi-sparkles" viewBox="0 0 24 24" fill="none"><path d="M15 2L15.5387 4.39157C15.9957 6.42015 17.5798 8.00431 19.6084 8.46127L22 9L19.6084 9.53873C17.5798 9.99569 15.9957 11.5798 15.5387 13.6084L15 16L14.4613 13.6084C14.0043 11.5798 12.4202 9.99569 10.3916 9.53873L8 9L10.3916 8.46127C12.4201 8.00431 14.0043 6.42015 14.4613 4.39158L15 2Z" stroke="currentColor" stroke-linejoin="round" stroke-width="1.5"/><path d="M7 12L7.38481 13.7083C7.71121 15.1572 8.84275 16.2888 10.2917 16.6152L12 17L10.2917 17.3848C8.84275 17.7112 7.71121 18.8427 7.38481 20.2917L7 22L6.61519 20.2917C6.28879 18.8427 5.15725 17.7112 3.70827 17.3848L2 17L3.70827 16.6152C5.15725 16.2888 6.28879 15.1573 6.61519 13.7083L7 12Z" stroke="currentColor" stroke-linejoin="round" stroke-width="1.5"/></svg>
               <span>Make my version</span>
@@ -928,6 +1082,8 @@
         </article>
       `;
     }).join('');
+
+    container.querySelectorAll('.btn-analyze-video').forEach(btn => btn.addEventListener('click', e => { e.stopPropagation(); openAnalyzeModal(btn.dataset.url); }));
 
     container.querySelectorAll('.btn-why-trending').forEach(btn => {
       btn.addEventListener('click', (e) => {
@@ -1675,60 +1831,45 @@
   }
 
   // --- Channel Outlier Inspector ---
-  async function runChannelScan(handle) {
+  async function runChannelScan(handle, platform) {
     const list = document.getElementById('channel-outliers-list');
-    if (list) {
-      list.innerHTML = `<div style="padding: 24px; text-align: center; color: var(--text-secondary);"><span class="live-pulse"></span> Fetching top videos & computing baseline view velocity...</div>`;
-    }
-
-    const res = await VantageAPI.scanChannelOutliers(handle || '@Fireship');
-    if (!res) {
-      if (list) list.innerHTML = `<div style="padding: 24px; text-align: center; color: var(--chart-4);">Could not analyze channel. Check handle and try again.</div>`;
-      return;
-    }
-
-    document.getElementById('chan-stat-name').textContent = res.channel_handle;
-    document.getElementById('chan-stat-baseline').textContent = `${res.baseline_median_views} median`;
-    document.getElementById('chan-stat-outlier').textContent = res.top_outlier_views;
-    document.getElementById('chan-stat-multiplier').textContent = res.max_outlier_ratio;
-
-    if (list && res.top_outliers) {
-      list.innerHTML = res.top_outliers.map(item => `
+    const raw = String(handle || '').trim();
+    if (!raw) return;
+    platform = platform || document.getElementById('channel-platform-select')?.value || 'youtube';
+    const set = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+    if (list) list.innerHTML = `<p class="analyze-loading">Loading live data for ${escapeHtml(raw)}…</p>`;
+    try {
+      const d = await Live.creator(platform, raw);
+      const top = (d.outliers || [])[0];
+      set('chan-stat-name', d.name);
+      set('chan-stat-baseline', `${compact(d.baseline)} usual`);
+      set('chan-stat-outlier', top ? compact(top.views) : '–');
+      set('chan-stat-multiplier', top ? `${top.multiplier}×` : '–');
+      if (!list) return;
+      const posts = (d.outliers || []).length ? d.outliers : d.posts.slice(0, 6);
+      list.innerHTML = posts.map(p => `
         <div class="channel-outlier-card">
-          <div class="channel-outlier-header">
-            <span class="channel-outlier-title">${escapeHtml(item.title)}</span>
-            <span class="platform-pill youtube">${escapeHtml(item.outlier_ratio)} Outlier</span>
+          ${p.thumbnail ? `<img class="scan-thumb" src="${escapeHtml(Live.img(p.thumbnail))}" alt="" loading="lazy" onerror="this.remove()">` : ''}
+          <div class="scan-body">
+            <p class="post-text">${escapeHtml(p.title || '(no caption)')}</p>
+            <p class="post-stats"><strong>${compact(p.views)}</strong> views${p.multiplier ? ` · ${p.multiplier}× usual` : ''}</p>
+            <div class="scan-actions">
+              <button class="btn btn-secondary btn-sm btn-scan-analyze" data-url="${escapeHtml(p.url)}" type="button"><span>Analyse</span></button>
+              <button class="btn btn-primary btn-sm btn-convert-outlier" data-topic="${escapeHtml(p.title || '')}" type="button"><span>Make my version</span></button>
+            </div>
           </div>
-          <div class="channel-outlier-hook">"${escapeHtml(item.hook)}"</div>
-          <div style="font-size: 11.5px; color: var(--text-secondary); margin-top: 4px;">
-            <strong>Why Viral:</strong> ${escapeHtml(item.why_viral)} &bull; <span class="text-green font-bold">${escapeHtml(item.views)} views (${escapeHtml(item.baseline_diff)})</span>
-          </div>
-          <div style="display: flex; gap: 8px; margin-top: 8px;">
-            <button class="btn btn-primary btn-sm btn-convert-outlier" data-topic="${escapeHtml(item.title)}" type="button">
-              <span>Generate 12 Angles from this Outlier</span>
-            </button>
-          </div>
-        </div>
-      `).join('');
-
-      list.querySelectorAll('.btn-convert-outlier').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const topic = btn.getAttribute('data-topic');
-          selectedTrendForIdeas = {
-            id: `custom-${Date.now()}`,
-            topic: topic,
-            niche: creatorProfile.niches?.[0] || 'technology',
-            platformName: 'YouTube & Shorts'
-          };
-          closeChannelInspector();
-          renderIdeasSection();
-          revealSection('section-ideas');
-          showToast(`Generated 12 AI angles from competitor outlier!`);
-        });
-      });
+        </div>`).join('') || '<p class="analyze-empty">No recent posts.</p>';
+      list.querySelectorAll('.btn-scan-analyze').forEach(b => b.addEventListener('click', () => { closeChannelInspector(); openAnalyzeModal(b.dataset.url); }));
+      list.querySelectorAll('.btn-convert-outlier').forEach(btn => btn.addEventListener('click', () => {
+        selectedTrendForIdeas = { id: `custom-${Date.now()}`, topic: btn.dataset.topic, niche: creatorProfile.niches?.[0] || 'technology', platformName: platform === 'youtube' ? 'YouTube' : 'Instagram' };
+        closeChannelInspector();
+        renderIdeasSection();
+        revealSection('section-ideas');
+      }));
+    } catch (e) {
+      ['chan-stat-name', 'chan-stat-baseline', 'chan-stat-outlier', 'chan-stat-multiplier'].forEach(id => set(id, '–'));
+      if (list) list.innerHTML = `<p class="analyze-error">${escapeHtml(e.status === 401 ? 'Sign in to scan channels.' : e.message)}</p>`;
     }
-
-    refreshLucideIcons();
   }
 
   function openChannelInspector() {
@@ -1736,7 +1877,7 @@
     if (modal) {
       modal.classList.add('active');
       modal.setAttribute('aria-hidden', 'false');
-      runChannelScan(document.getElementById('channel-handle-input')?.value || 'Fireship');
+      const v = document.getElementById('channel-handle-input')?.value; if (v) runChannelScan(v);
     }
   }
 
@@ -1953,25 +2094,34 @@
   let activeCompetitorPlatform = 'all';
   let trackedCompetitors = null;
 
+  // The list belongs to the signed-in user (one list per account on this browser).
+  const competitorsKey = () => `vantage_competitors_v2:${(currentUser && currentUser.id) || 'anon'}`;
+  let trackedCompetitorsKey = null;
+
   function getTrackedCompetitors() {
-    if (trackedCompetitors) return trackedCompetitors;
-    try {
-      const stored = localStorage.getItem('vantage_tracked_competitors');
-      if (stored) {
-        trackedCompetitors = JSON.parse(stored);
-        return trackedCompetitors;
-      }
-    } catch (e) {}
-    trackedCompetitors = [...DEFAULT_COMPETITORS];
+    if (trackedCompetitors && trackedCompetitorsKey === competitorsKey()) return trackedCompetitors;
+    trackedCompetitorsKey = competitorsKey();
+    try { trackedCompetitors = JSON.parse(localStorage.getItem(trackedCompetitorsKey) || '[]'); } catch (e) { trackedCompetitors = []; }
+    if (!Array.isArray(trackedCompetitors)) trackedCompetitors = [];
     return trackedCompetitors;
   }
 
   function saveTrackedCompetitors(list) {
     trackedCompetitors = list;
-    try {
-      localStorage.setItem('vantage_tracked_competitors', JSON.stringify(list));
-    } catch (e) {}
+    trackedCompetitorsKey = competitorsKey();
+    try { localStorage.setItem(trackedCompetitorsKey, JSON.stringify(list)); } catch (e) {}
   }
+
+  function removeCompetitor(id) {
+    saveTrackedCompetitors(getTrackedCompetitors().filter(c => c.id !== id));
+    mergeLiveTrends();
+    renderCompetitorSection();
+    renderTrendingSection();
+  }
+
+  const avatarHtml = (c, cls = 'post-avatar') => c.avatar
+    ? `<img class="${cls} avatar-img" src="${escapeHtml(Live.img(c.avatar))}" alt="" loading="lazy" onerror="this.classList.add('avatar-broken')">`
+    : `<span class="${cls}">${escapeHtml(c.avatarText || c.handle.replace('@', '').slice(0, 2).toUpperCase())}</span>`;
 
   function renderCompetitorSection() {
     const container = document.getElementById('competitor-cards-container');
@@ -1979,157 +2129,90 @@
     renderCompetitorStories();
 
     const competitors = getTrackedCompetitors();
-    const filtered = competitors.filter(c => {
-      if (activeCompetitorPlatform === 'all') return true;
-      return c.platform.toLowerCase() === activeCompetitorPlatform.toLowerCase();
-    });
+    const filtered = competitors.filter(c => activeCompetitorPlatform === 'all' || c.platform === activeCompetitorPlatform);
 
-    if (filtered.length === 0) {
+    if (competitors.length === 0) {
       container.innerHTML = `
-        <div style="grid-column: 1 / -1; padding: 32px; text-align: center; background: rgba(255,255,255,0.85); border-radius: 12px; border: 1px dashed rgba(0,0,0,0.12);">
-          <svg class="hgi hgi-crosshair" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M12 2V5" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M12 19V22" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M22 12L19 11.9993" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M5 12H2" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M12 10V14" stroke="currentColor" stroke-linecap="round" stroke-width="1.5"/><path d="M14 12L10.0156 11.9902" stroke="currentColor" stroke-linecap="round" stroke-width="1.5"/></svg>
-          <div style="font-weight: 700; font-size: 14px; color: var(--text-primary);">No competitors found for this platform.</div>
-          <div style="font-size: 12px; color: var(--text-secondary); margin-top: 4px;">Use the input bar above to fetch any creator on YouTube or Instagram.</div>
-        </div>
-      `;
-      refreshLucideIcons();
+        <div class="comp-empty">
+          <p class="comp-empty-title">Build your competitor list</p>
+          <p class="comp-empty-sub">Add creators above, or start with one of these.</p>
+          <div class="comp-suggest">${SUGGESTED_CREATORS.map(s => `
+            <button class="format-pill comp-suggest-btn" data-handle="${escapeHtml(s.handle)}" data-platform="${s.platform}" type="button">@${escapeHtml(s.handle)}</button>`).join('')}
+          </div>
+        </div>`;
+      container.querySelectorAll('.comp-suggest-btn').forEach(b => b.addEventListener('click', () => handleFetchCompetitor(b.dataset.handle, b.dataset.platform)));
+      return;
+    }
+    if (filtered.length === 0) {
+      container.innerHTML = `<div class="comp-empty"><p class="comp-empty-sub">No ${escapeHtml(activeCompetitorPlatform)} creators in your list yet.</p></div>`;
       return;
     }
 
-    container.innerHTML = filtered.map(comp => `
+    container.innerHTML = filtered.map(comp => {
+      const o = comp.topOutlier || {};
+      const body = comp.live
+        ? `<div class="comp-top-post">
+             ${o.multiplier ? `<span class="outlier-chip">${escapeHtml(o.multiplier)}</span>` : ''}
+             <p class="post-text">${escapeHtml(o.title || '')}</p>
+             ${o.views ? `<p class="post-stats"><strong>${escapeHtml(o.views)}</strong> views</p>` : ''}
+           </div>`
+        : `<p class="comp-pending">${escapeHtml(comp.error || 'Loading live data…')}</p>`;
+      return `
       <div class="competitor-card" data-comp-id="${escapeHtml(comp.id)}">
         <div>
           <div class="comp-card-header">
-            <span class="post-avatar">${escapeHtml(comp.avatarText || comp.name.substring(0, 2).toUpperCase())}</span>
+            ${avatarHtml(comp)}
             <div class="post-id">
-              <div class="post-author">${escapeHtml(comp.name)}</div>
-              <div class="post-meta">${escapeHtml(comp.followers)} · usually ${escapeHtml(comp.baselineViews)}</div>
+              <div class="post-author">${escapeHtml(comp.name || comp.handle)}</div>
+              <div class="post-meta">${comp.live ? `${escapeHtml(comp.followers)} · usually ${escapeHtml(comp.baselineViews)}` : escapeHtml(comp.handle)}</div>
             </div>
+            <button class="comp-remove" data-comp-id="${escapeHtml(comp.id)}" type="button" title="Remove" aria-label="Remove ${escapeHtml(comp.handle)}">×</button>
           </div>
-          <div class="comp-top-post">
-            <span class="outlier-chip">${escapeHtml(comp.topOutlier.multiplier)}</span>
-            <p class="post-text">${escapeHtml(comp.topOutlier.title)}</p>
-            <p class="post-stats"><strong>${escapeHtml(comp.topOutlier.views)}</strong> views</p>
-          </div>
+          ${body}
         </div>
-
         <div class="comp-card-footer">
-          <button class="btn btn-primary btn-sm btn-comp-reverse-hook" data-comp-id="${escapeHtml(comp.id)}" type="button" title="Open AI Script Studio with this competitor hook">
-            <svg class="hgi hgi-sparkles" viewBox="0 0 24 24" fill="none"><path d="M15 2L15.5387 4.39157C15.9957 6.42015 17.5798 8.00431 19.6084 8.46127L22 9L19.6084 9.53873C17.5798 9.99569 15.9957 11.5798 15.5387 13.6084L15 16L14.4613 13.6084C14.0043 11.5798 12.4202 9.99569 10.3916 9.53873L8 9L10.3916 8.46127C12.4201 8.00431 14.0043 6.42015 14.4613 4.39158L15 2Z" stroke="currentColor" stroke-linejoin="round" stroke-width="1.5"/><path d="M7 12L7.38481 13.7083C7.71121 15.1572 8.84275 16.2888 10.2917 16.6152L12 17L10.2917 17.3848C8.84275 17.7112 7.71121 18.8427 7.38481 20.2917L7 22L6.61519 20.2917C6.28879 18.8427 5.15725 17.7112 3.70827 17.3848L2 17L3.70827 16.6152C5.15725 16.2888 6.28879 15.1573 6.61519 13.7083L7 12Z" stroke="currentColor" stroke-linejoin="round" stroke-width="1.5"/></svg>
-            <span>Make my version</span>
-          </button>
-          <button class="btn btn-secondary btn-sm btn-comp-inspect" data-handle="${escapeHtml(comp.handle)}" data-platform="${escapeHtml(comp.platform)}" type="button" title="View all outlier video anomalies">
-            <svg class="hgi hgi-scan" viewBox="0 0 24 24" fill="none"><path d="M6 12H18" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M8 21C7.07069 21 6.60603 21 6.21964 20.9231C4.63288 20.6075 3.39249 19.3671 3.07686 17.7804C3 17.394 3 16.9293 3 16M16 21C16.9293 21 17.394 21 17.7804 20.9231C19.3671 20.6075 20.6075 19.3671 20.9231 17.7804C21 17.394 21 16.9293 21 16M8 3C7.07069 3 6.60603 3 6.21964 3.07686C4.63288 3.39249 3.39249 4.63288 3.07686 6.21964C3 6.60603 3 7.07069 3 8M16 3C16.9293 3 17.394 3 17.7804 3.07686C19.3671 3.39249 20.6075 4.63288 20.9231 6.21964C21 6.60603 21 7.07069 21 8" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></svg>
-            <span>Open</span>
-          </button>
+          ${comp.live && o.url ? `<button class="btn btn-secondary btn-sm btn-comp-analyze" data-url="${escapeHtml(o.url)}" type="button"><span>Analyse</span></button>` : ''}
+          ${comp.live && o.title && o.url ? `<button class="btn btn-primary btn-sm btn-comp-reverse-hook" data-comp-id="${escapeHtml(comp.id)}" type="button"><span>Make my version</span></button>` : ''}
+          ${!comp.live ? `<button class="btn btn-secondary btn-sm btn-comp-retry" data-comp-id="${escapeHtml(comp.id)}" type="button"><span>Retry</span></button>` : ''}
         </div>
-      </div>
-    `).join('');
+      </div>`;
+    }).join('');
 
-    // Bind card buttons
-    container.querySelectorAll('.btn-comp-reverse-hook').forEach(btn => {
-      btn.addEventListener('click', (e) => {
-        e.stopPropagation();
-        const compId = btn.getAttribute('data-comp-id');
-        const comp = getTrackedCompetitors().find(c => c.id === compId);
-        if (comp) {
-          openScriptStudio();
-          const topicInput = document.getElementById('script-topic-input');
-          if (topicInput) topicInput.value = `Counter-Hook against ${comp.name}: ${comp.topOutlier.title}`;
-          const angleSelect = document.getElementById('script-angle-select');
-          if (angleSelect) angleSelect.value = 'Contrarian Challenge';
-          showToast(`Loaded competitor outlier into AI Script Studio!`);
-        }
-      });
-    });
-
-    container.querySelectorAll('.btn-comp-inspect').forEach(btn => {
-      btn.addEventListener('click', (e) => {
-        e.stopPropagation();
-        const handle = btn.getAttribute('data-handle');
-        const handleInput = document.getElementById('channel-handle-input');
-        if (handleInput) handleInput.value = handle.replace('@', '');
-        openChannelInspector();
-        runChannelScan(handle);
-      });
-    });
-
-    refreshLucideIcons();
+    container.querySelectorAll('.comp-remove').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); removeCompetitor(b.dataset.compId); }));
+    container.querySelectorAll('.btn-comp-analyze').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); openAnalyzeModal(b.dataset.url); }));
+    container.querySelectorAll('.btn-comp-retry').forEach(b => b.addEventListener('click', async e => {
+      e.stopPropagation();
+      const c = getTrackedCompetitors().find(x => x.id === b.dataset.compId);
+      if (c) { b.disabled = true; await refreshCompetitor(c, true); mergeLiveTrends(); renderCompetitorSection(); renderTrendingSection(); }
+    }));
+    container.querySelectorAll('.btn-comp-reverse-hook').forEach(btn => btn.addEventListener('click', e => {
+      e.stopPropagation();
+      const comp = getTrackedCompetitors().find(c => c.id === btn.dataset.compId);
+      if (!comp) return;
+      openScriptStudio();
+      const topicInput = document.getElementById('script-topic-input');
+      if (topicInput) topicInput.value = `My take on ${comp.name}: ${comp.topOutlier.title}`;
+    }));
   }
 
   async function handleFetchCompetitor(handleInput, platform = 'youtube') {
-    if (!handleInput || !handleInput.trim()) {
-      showToast('Please enter a creator or competitor handle (e.g. @farmley or @mkbhd).');
-      return;
-    }
-
-    const cleanHandle = handleInput.trim().replace(/^@/, '');
-    const fullHandle = `@${cleanHandle}`;
-
+    const handle = String(handleInput || '').trim().replace(/^https?:\/\/[^/]+\//, '').replace(/^@/, '').replace(/[/?#].*$/, '');
+    if (!handle) { showToast('Enter a handle, e.g. @mkbhd'); return; }
+    const id = `${platform}:@${handle.toLowerCase()}`;
     const list = getTrackedCompetitors();
-    const existing = list.find(c => c.handle.toLowerCase() === fullHandle.toLowerCase());
-    if (existing) {
-      showToast(`Competitor ${fullHandle} is already on your tracking radar!`);
-      revealSection('section-competitors');
-      return;
-    }
+    if (list.some(c => c.id === id)) { showToast(`@${handle} is already in your list`); return; }
 
-    const fetchBtn = document.getElementById('btn-fetch-competitor');
-    const oldHtml = fetchBtn ? fetchBtn.innerHTML : '';
-    if (fetchBtn) {
-      fetchBtn.disabled = true;
-      fetchBtn.innerHTML = `<span>Fetching...</span>`;
-    }
-
-    // Simulate intelligent API fetching with realistic metrics based on platform and name
-    await new Promise(r => setTimeout(r, 600));
-
-    const isFmcg = /makhana|farm|food|snack|protein|cookie|slurp/i.test(cleanHandle);
-    const isTech = /code|dev|tech|mkbhd|fireship|ai|agent|hack/i.test(cleanHandle);
-    
-    let niche = isFmcg ? 'FMCG & D2C Snacks' : (isTech ? 'Tech & DevTools' : 'Creator Intelligence');
-    let followers = `${Math.floor(Math.random() * 400 + 120)}K ${platform === 'youtube' ? 'subs' : 'fans'}`;
-    let baseline = `${Math.floor(Math.random() * 35 + 15)}K`;
-    let multiplier = (Math.random() * 5 + 8).toFixed(1) + 'x';
-    let outlierViews = `${Math.floor(Math.random() * 500 + 200)}K`;
-
-    const newComp = {
-      id: `comp-${Date.now()}`,
-      name: cleanHandle.charAt(0).toUpperCase() + cleanHandle.slice(1),
-      handle: fullHandle,
-      platform: platform,
-      niche: niche,
-      followers: followers,
-      baselineViews: baseline,
-      uploadRate: '3-5 / week',
-      avatarText: cleanHandle.substring(0, 2).toUpperCase(),
-      topOutlier: {
-        title: isFmcg 
-          ? `Why Supermarket "Healthy" ${cleanHandle} Snacks are Hidden Sugar Bombs`
-          : `How ${cleanHandle} Hit Top 1% View Velocity in 48 Hours with AI`,
-        views: outlierViews,
-        multiplier: multiplier,
-        hook: isFmcg 
-          ? `Stop buying this if you care about your health. Here is what they don't tell you.`
-          : `Nobody in this industry wants to admit this truth about modern algorithms.`,
-        whyViral: 'High friction pattern-interrupt hook + proof-backed visual demo.'
-      }
-    };
-
-    list.unshift(newComp);
-    saveTrackedCompetitors(list);
+    const placeholder = { id, handle: `@${handle}`, name: `@${handle}`, platform, live: false, error: '', avatarText: handle.slice(0, 2).toUpperCase() };
+    saveTrackedCompetitors([placeholder, ...list]);
     renderCompetitorSection();
-
-    if (fetchBtn) {
-      fetchBtn.disabled = false;
-      fetchBtn.innerHTML = oldHtml;
-    }
-
     const input = document.getElementById('input-competitor-handle');
     if (input) input.value = '';
 
-    showToast(`Successfully added ${fullHandle} to your Competitor Radar!`);
-    refreshLucideIcons();
+    const fresh = await refreshCompetitor(placeholder, true);
+    mergeLiveTrends();
+    renderCompetitorSection();
+    renderTrendingSection();
+    if (fresh) showToast(`Added ${fresh.name}`);
   }
 
   // --- Trend Inspector Drawer ---
@@ -2225,11 +2308,20 @@
     }
   }
 
+  let liveForUser = null;
   function closeAuthScreen() {
     const overlay = document.getElementById('auth-portal-overlay');
     if (overlay) {
       overlay.classList.remove('active');
       overlay.setAttribute('aria-hidden', 'true');
+    }
+    // Signed in as someone new: load their competitor list and start live refresh.
+    const uid = currentUser && currentUser.id;
+    if (uid && uid !== liveForUser) {
+      liveForUser = uid;
+      trackedCompetitors = null;
+      renderCompetitorSection();
+      startLiveData();
     }
   }
 
@@ -2872,8 +2964,15 @@
 
     // Channel Scanner
     document.getElementById('btn-run-channel-scan')?.addEventListener('click', () => {
-      const handle = document.getElementById('channel-handle-input')?.value || '@Fireship';
-      runChannelScan(handle);
+      runChannelScan(document.getElementById('channel-handle-input')?.value);
+    });
+
+    // Video analysis
+    document.getElementById('nav-sidebar-analyze')?.addEventListener('click', () => openAnalyzeModal());
+    document.getElementById('close-analyze-modal')?.addEventListener('click', closeAnalyzeModal);
+    document.getElementById('analyze-form')?.addEventListener('submit', e => {
+      e.preventDefault();
+      runVideoAnalysis(document.getElementById('analyze-url-input').value);
     });
 
     // Script Studio Actions
@@ -3300,6 +3399,7 @@
           if (token) closeAuthScreen();
           closeScriptStudio();
           closeChannelInspector();
+          closeAnalyzeModal();
         }
       }
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
@@ -3328,7 +3428,6 @@
     renderTopicDropdownList();
     renderNicheDropdownList();
     renderSearchSection();
-    renderCompetitorSection();
     renderLibrarySection();
     renderIdeasSection();
     refreshLucideIcons();
