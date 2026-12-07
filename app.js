@@ -904,32 +904,16 @@
       return `
         <article class="trend-card" data-id="${escapeHtml(t.id)}">
           <div class="post-head">
-            <span class="post-avatar">${escapeHtml(((t.channel || t.topic || '?').replace('@', '')[0] || '?').toUpperCase())}</span>
+            <span class="post-avatar">${escapeHtml(((t.channel_handle || t.topic || '?').replace('@', '')[0] || '?').toUpperCase())}</span>
             <div class="post-id">
-              <div class="post-author">${escapeHtml(t.channel_handle || t.nicheName || t.topic)}</div>
-              <div class="post-meta">${escapeHtml([t.platformName, t.published].filter(Boolean).join(' · '))}</div>
+              <div class="post-author">${escapeHtml(t.channel_handle || t.topic)}</div>
+              <div class="post-meta">${escapeHtml([t.platformName, t.live ? 'Live' : ''].filter(Boolean).join(' · '))}</div>
             </div>
-            <span class="score-badge">${escapeHtml(t.outlierMultiplier || t.outlierScore || '')}${t.live ? ' · Live' : ''}</span>
+            <span class="outlier-chip">${escapeHtml(t.outlierMultiplier || String(t.outlierText || '').replace(' Outlier', '') || t.outlierScore || '')}</span>
           </div>
           ${t.thumbnail ? `<img class="post-thumb" src="${escapeHtml(t.thumbnail)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">` : ''}
-
-          <h3 class="trend-topic-title">${escapeHtml(t.topic)}</h3>
-          <div class="trend-hook-preview">"${escapeHtml(t.title)}"</div>
-
-          <div class="trend-metrics-row">
-            <div class="metric-item">
-              <span class="metric-label">Views</span>
-              <span class="metric-val text-green">${t.views}</span>
-            </div>
-            <div class="metric-item">
-              <span class="metric-label">Growth</span>
-              <span class="metric-val text-cyan">${t.growth}</span>
-            </div>
-            <div class="metric-item">
-              <span class="metric-label">Baseline</span>
-              <span class="metric-val">${t.baseline}</span>
-            </div>
-          </div>
+          <p class="post-text">${escapeHtml(t.title || t.topic)}</p>
+          <p class="post-stats"><strong>${escapeHtml(t.views)}</strong> views · usually ${escapeHtml(t.baseline)}</p>
 
           <div class="trend-card-actions">
             <button class="btn btn-secondary btn-sm btn-why-trending" data-id="${t.id}" type="button">
@@ -1215,26 +1199,26 @@
         <h3 class="idea-title-text">${escapeHtml(idea.title)}</h3>
         <div class="idea-hook-box">"${escapeHtml(idea.hook)}"</div>
 
-        <div class="idea-details-grid">
-          <div class="detail-line"><strong>Format:</strong> ${escapeHtml(idea.format)}</div>
-          <div class="detail-line"><strong>Audience:</strong> ${escapeHtml(idea.audience)}</div>
-          <div class="detail-line"><strong>Why It Works:</strong> ${escapeHtml(idea.whyWorks)}</div>
-          <div class="detail-line"><strong>Structure:</strong> ${escapeHtml(idea.structure)}</div>
-          <div class="detail-line"><strong>Call-To-Action:</strong> ${escapeHtml(idea.cta)}</div>
-        </div>
+        <p class="post-stats">${escapeHtml([idea.format, idea.audience].filter(Boolean).join(' · '))}</p>
+        <details class="idea-more">
+          <summary>Details</summary>
+          <p><strong>Why it works</strong>${escapeHtml(idea.whyWorks)}</p>
+          <p><strong>Structure</strong>${escapeHtml(idea.structure)}</p>
+          <p><strong>CTA</strong>${escapeHtml(idea.cta)}</p>
+        </details>
 
         <div class="idea-card-footer">
           <button class="btn btn-secondary btn-sm btn-open-script-studio" data-json="${escapeHtml(JSON.stringify(idea))}" type="button">
             <svg class="hgi hgi-clapperboard" viewBox="0 0 24 24" fill="none"><path d="M2.5 10.5C2.5 6.72876 2.5 4.84315 3.67157 3.67157C4.84315 2.5 6.72876 2.5 10.5 2.5H13.5C17.2712 2.5 19.1569 2.5 20.3284 3.67157C21.5 4.84315 21.5 6.72876 21.5 10.5V13.5C21.5 17.2712 21.5 19.1569 20.3284 20.3284C19.1569 21.5 17.2712 21.5 13.5 21.5H10.5C6.72876 21.5 4.84315 21.5 3.67157 20.3284C2.5 19.1569 2.5 17.2712 2.5 13.5V10.5Z" stroke="currentColor" stroke-width="1.5"/><path d="M3 8H22" stroke="currentColor" stroke-width="1.5"/><path d="M6 8L11.5 2.5" stroke="currentColor" stroke-width="1.5"/><path d="M13 8L18.5 2.5" stroke="currentColor" stroke-width="1.5"/><path d="M6.5 17.5H10.5" stroke="currentColor" stroke-linecap="round" stroke-width="1.5"/><path d="M6.5 13.5L15.5 13.5" stroke="currentColor" stroke-linecap="round" stroke-width="1.5"/></svg>
-            <span>AI Script</span>
+            <span>Script</span>
           </button>
           <button class="btn btn-secondary btn-sm copy-idea-btn" data-hook="${escapeHtml(idea.hook)}" type="button">
             <svg class="hgi hgi-copy" viewBox="0 0 24 24" fill="none"><path d="M7.5 14.5C7.5 11.2002 7.5 9.55025 8.52513 8.52513C9.55025 7.5 11.2002 7.5 14.5 7.5C17.7998 7.5 19.4497 7.5 20.4749 8.52513C21.5 9.55025 21.5 11.2002 21.5 14.5C21.5 17.7998 21.5 19.4497 20.4749 20.4749C19.4497 21.5 17.7998 21.5 14.5 21.5C11.2002 21.5 9.55025 21.5 8.52513 20.4749C7.5 19.4497 7.5 17.7998 7.5 14.5Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M7.5 16.5C6.10355 16.5 5.40533 16.5 4.84402 16.3036C3.83866 15.9518 3.0482 15.1613 2.69641 14.156C2.5 13.5947 2.5 12.8964 2.5 11.5V9.5C2.5 6.20017 2.5 4.55025 3.52513 3.52513C4.55025 2.5 6.20017 2.5 9.5 2.5H11.5C12.8964 2.5 13.5947 2.5 14.156 2.69641C15.1613 3.0482 15.9518 3.83866 16.3036 4.84402C16.5 5.40533 16.5 6.10355 16.5 7.5" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></svg>
-            <span>Copy Hook</span>
+            <span>Copy</span>
           </button>
           <button class="btn btn-primary btn-sm save-to-lib-btn" data-json="${escapeHtml(JSON.stringify(idea))}" type="button">
             <svg class="hgi hgi-bookmark" viewBox="0 0 24 24" fill="none"><path d="M4.5 18.212V8.23515C4.5 5.53157 4.5 4.17979 5.32376 3.33989C6.14752 2.5 7.47335 2.5 10.125 2.5H13.875C16.5267 2.5 17.8525 2.5 18.6762 3.33989C19.5 4.17979 19.5 5.53158 19.5 8.23515V18.212C19.5 20.1274 19.5 21.0852 18.8987 21.4076C18.2975 21.7301 17.5234 21.1875 15.9753 20.1024L14.1245 18.805C13.0964 18.0843 12.5824 17.724 12 17.724C11.4176 17.724 10.9036 18.0843 9.87552 18.805L8.02469 20.1024C6.47657 21.1875 5.70252 21.7301 5.10126 21.4076C4.5 21.0852 4.5 20.1274 4.5 18.212Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M10 7H14" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></svg>
-            <span>Save to Library</span>
+            <span>Save</span>
           </button>
         </div>
       </article>
@@ -2016,58 +2000,27 @@
       <div class="competitor-card" data-comp-id="${escapeHtml(comp.id)}">
         <div>
           <div class="comp-card-header">
-            <div class="comp-avatar">
-              <span>${escapeHtml(comp.avatarText || comp.name.substring(0, 2).toUpperCase())}</span>
-              <span class="comp-platform-badge ${escapeHtml(comp.platform)}">
-                ${comp.platform === 'youtube' 
-                  ? '<svg class="hgi hgi-play" viewBox="0 0 24 24" fill="none"><path d="M18.8906 12.846C18.5371 14.189 16.8667 15.138 13.5257 17.0361C10.296 18.8709 8.6812 19.7884 7.37983 19.4196C6.8418 19.2671 6.35159 18.9776 5.95624 18.5787C5 17.6139 5 15.7426 5 12C5 8.2574 5 6.3861 5.95624 5.42132C6.35159 5.02245 6.8418 4.73288 7.37983 4.58042C8.6812 4.21165 10.296 5.12907 13.5257 6.96393C16.8667 8.86197 18.5371 9.811 18.8906 11.154C19.0365 11.7084 19.0365 12.2916 18.8906 12.846Z" stroke="currentColor" stroke-linejoin="round" stroke-width="1.5"/></svg>'
-                  : '<svg class="hgi hgi-camera" viewBox="0 0 24 24" fill="none"><path d="M12.6974 3.5H11.303C10.5884 3.5 10.2311 3.5 9.91067 3.612C9.71499 3.68039 9.53113 3.77879 9.36568 3.90367C9.09474 4.10816 8.89655 4.40544 8.50018 5L8.50017 5.00001C8.29717 5.30453 7.99794 5.75337 7.87867 5.87871C7.58314 6.18927 7.19563 6.39666 6.77329 6.47029C6.60284 6.5 6.41985 6.5 6.05387 6.5C5.07379 6.5 4.58376 6.5 4.18307 6.61342C3.18074 6.89716 2.39734 7.68055 2.1136 8.68289C2.00018 9.08357 2.00018 9.57361 2.00018 10.5537V14.5C2.00018 17.3284 2.00018 18.7426 2.87886 19.6213C3.75754 20.5 5.17176 20.5 8.00018 20.5H16.0002C18.8286 20.5 20.2428 20.5 21.1215 19.6213C22.0002 18.7426 22.0002 17.3284 22.0002 14.5V10.5537C22.0002 9.57361 22.0002 9.08357 21.8868 8.68289C21.603 7.68055 20.8196 6.89716 19.8173 6.61342C19.4166 6.5 18.9266 6.5 17.9465 6.5C17.5805 6.5 17.3975 6.5 17.2271 6.47029C16.8047 6.39666 16.4172 6.18927 16.1217 5.87871C16.0024 5.75336 15.7032 5.30451 15.5002 5C15.1038 4.40544 14.9056 4.10816 14.6347 3.90367C14.4692 3.77879 14.2854 3.68039 14.0897 3.612C13.7693 3.5 13.412 3.5 12.6974 3.5Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M16.0002 13C16.0002 15.2091 14.2093 17 12.0002 17C9.79104 17 8.00018 15.2091 8.00018 13C8.00018 10.7909 9.79104 9 12.0002 9C14.2093 9 16.0002 10.7909 16.0002 13Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M19.1252 9.5H19.0002M19.2502 9.5C19.2502 9.63807 19.1383 9.75 19.0002 9.75C18.8621 9.75 18.7502 9.63807 18.7502 9.5C18.7502 9.36193 18.8621 9.25 19.0002 9.25C19.1383 9.25 19.2502 9.36193 19.2502 9.5Z" stroke="currentColor" stroke-linecap="round" stroke-width="1.5"/></svg>'
-                }
-              </span>
-            </div>
-            <div class="comp-header-info">
-              <div class="comp-name-row">
-                <span class="comp-title">${escapeHtml(comp.name)}</span>
-                <svg class="hgi hgi-badge-check" viewBox="0 0 24 24" fill="none"><path d="M18.9905 19H19M18.9905 19C18.3678 19.6175 17.2393 19.4637 16.4479 19.4637C15.4765 19.4637 15.0087 19.6537 14.3154 20.347C13.7251 20.9374 12.9337 22 12 22C11.0663 22 10.2749 20.9374 9.68457 20.347C8.99128 19.6537 8.52349 19.4637 7.55206 19.4637C6.76068 19.4637 5.63218 19.6175 5.00949 19C4.38181 18.3776 4.53628 17.2444 4.53628 16.4479C4.53628 15.4414 4.31616 14.9786 3.59938 14.2618C2.53314 13.1956 2.00002 12.6624 2 12C2.00001 11.3375 2.53312 10.8044 3.59935 9.73817C4.2392 9.09832 4.53628 8.46428 4.53628 7.55206C4.53628 6.76065 4.38249 5.63214 5 5.00944C5.62243 4.38178 6.7556 4.53626 7.55208 4.53626C8.46427 4.53626 9.09832 4.2392 9.73815 3.59937C10.8044 2.53312 11.3375 2 12 2C12.6625 2 13.1956 2.53312 14.2618 3.59937C14.9015 4.23907 15.5355 4.53626 16.4479 4.53626C17.2393 4.53626 18.3679 4.38247 18.9906 5C19.6182 5.62243 19.4637 6.75559 19.4637 7.55206C19.4637 8.55858 19.6839 9.02137 20.4006 9.73817C21.4669 10.8044 22 11.3375 22 12C22 12.6624 21.4669 13.1956 20.4006 14.2618C19.6838 14.9786 19.4637 15.4414 19.4637 16.4479C19.4637 17.2444 19.6182 18.3776 18.9905 19Z" stroke="currentColor" stroke-width="1.5"/><path d="M9 12.8929C9 12.8929 10.2 13.5447 10.8 14.5C10.8 14.5 12.6 10.75 15 9.5" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></svg>
-              </div>
-              <span class="comp-handle">${escapeHtml(comp.handle)}</span>
-            </div>
-            <span class="comp-niche-pill">${escapeHtml(comp.niche)}</span>
-          </div>
-
-          <div class="comp-metrics-row">
-            <div class="comp-metric-item">
-              <span class="comp-metric-val">${escapeHtml(comp.followers)}</span>
-              <span class="comp-metric-label">Audience</span>
-            </div>
-            <div class="comp-metric-item">
-              <span class="comp-metric-val" style="color: #059669;">${escapeHtml(comp.baselineViews)}</span>
-              <span class="comp-metric-label">Median Baseline</span>
-            </div>
-            <div class="comp-metric-item">
-              <span class="comp-metric-val">${escapeHtml(comp.uploadRate)}</span>
-              <span class="comp-metric-label">Velocity</span>
+            <span class="post-avatar">${escapeHtml(comp.avatarText || comp.name.substring(0, 2).toUpperCase())}</span>
+            <div class="post-id">
+              <div class="post-author">${escapeHtml(comp.name)}</div>
+              <div class="post-meta">${escapeHtml(comp.followers)} · usually ${escapeHtml(comp.baselineViews)}</div>
             </div>
           </div>
-
-          <div class="comp-outlier-box">
-            <div class="comp-outlier-head">
-              <span class="comp-outlier-badge">${escapeHtml(comp.topOutlier.multiplier)} Outlier</span>
-              <span class="comp-outlier-views">${escapeHtml(comp.topOutlier.views)} views</span>
-            </div>
-            <div class="comp-outlier-title">"${escapeHtml(comp.topOutlier.title)}"</div>
-            <div class="comp-outlier-hook">${escapeHtml(comp.topOutlier.hook)}</div>
+          <div class="comp-top-post">
+            <span class="outlier-chip">${escapeHtml(comp.topOutlier.multiplier)}</span>
+            <p class="post-text">${escapeHtml(comp.topOutlier.title)}</p>
+            <p class="post-stats"><strong>${escapeHtml(comp.topOutlier.views)}</strong> views</p>
           </div>
         </div>
 
         <div class="comp-card-footer">
           <button class="btn btn-primary btn-sm btn-comp-reverse-hook" data-comp-id="${escapeHtml(comp.id)}" type="button" title="Open AI Script Studio with this competitor hook">
             <svg class="hgi hgi-sparkles" viewBox="0 0 24 24" fill="none"><path d="M15 2L15.5387 4.39157C15.9957 6.42015 17.5798 8.00431 19.6084 8.46127L22 9L19.6084 9.53873C17.5798 9.99569 15.9957 11.5798 15.5387 13.6084L15 16L14.4613 13.6084C14.0043 11.5798 12.4202 9.99569 10.3916 9.53873L8 9L10.3916 8.46127C12.4201 8.00431 14.0043 6.42015 14.4613 4.39158L15 2Z" stroke="currentColor" stroke-linejoin="round" stroke-width="1.5"/><path d="M7 12L7.38481 13.7083C7.71121 15.1572 8.84275 16.2888 10.2917 16.6152L12 17L10.2917 17.3848C8.84275 17.7112 7.71121 18.8427 7.38481 20.2917L7 22L6.61519 20.2917C6.28879 18.8427 5.15725 17.7112 3.70827 17.3848L2 17L3.70827 16.6152C5.15725 16.2888 6.28879 15.1573 6.61519 13.7083L7 12Z" stroke="currentColor" stroke-linejoin="round" stroke-width="1.5"/></svg>
-            <span>Reverse Hook</span>
+            <span>Make my version</span>
           </button>
           <button class="btn btn-secondary btn-sm btn-comp-inspect" data-handle="${escapeHtml(comp.handle)}" data-platform="${escapeHtml(comp.platform)}" type="button" title="View all outlier video anomalies">
             <svg class="hgi hgi-scan" viewBox="0 0 24 24" fill="none"><path d="M6 12H18" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M8 21C7.07069 21 6.60603 21 6.21964 20.9231C4.63288 20.6075 3.39249 19.3671 3.07686 17.7804C3 17.394 3 16.9293 3 16M16 21C16.9293 21 17.394 21 17.7804 20.9231C19.3671 20.6075 20.6075 19.3671 20.9231 17.7804C21 17.394 21 16.9293 21 16M8 3C7.07069 3 6.60603 3 6.21964 3.07686C4.63288 3.39249 3.39249 4.63288 3.07686 6.21964C3 6.60603 3 7.07069 3 8M16 3C16.9293 3 17.394 3 17.7804 3.07686C19.3671 3.39249 20.6075 4.63288 20.9231 6.21964C21 6.60603 21 7.07069 21 8" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></svg>
-            <span>Inspect</span>
+            <span>Open</span>
           </button>
         </div>
       </div>

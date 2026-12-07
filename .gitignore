@@ -9,3 +9,6 @@ node_modules/
 
 # Local user database (emails, password hashes)
 data/
+test-results/
+playwright-report/
+node_modules/

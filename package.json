@@ -6,8 +6,12 @@
   "scripts": {
     "dev": "node server/server.js",
     "serve": "node server/server.js",
-    "test": "node --test tests/auth.test.cjs"
+    "test": "node --test tests/auth.test.cjs",
+    "test:ui": "playwright test -c playwright.config.cjs"
   },
   "author": "Arka Mondal",
-  "license": "MIT"
+  "license": "MIT",
+  "devDependencies": {
+    "@playwright/test": "^1.65.2"
+  }
 }
