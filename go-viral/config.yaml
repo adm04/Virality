@@ -1,0 +1,50 @@
+# ─────────────────────────────────────────────────────────────
+#  IG Viral Bot — your niche settings
+#  Edit this file, commit, and the next daily run picks it up.
+# ─────────────────────────────────────────────────────────────
+
+niche: "UI/UX design tips"
+
+# Creators to track (handles without @). Mix big + small/mid accounts —
+# small accounts going viral are often the best ideas to copy.
+accounts:
+  - uxdesignmastery
+  - uiadrian
+  - designwithtom
+  - jordanhughesdesign
+  - figma
+
+# Hashtags for discovering content outside your seed list (without #).
+hashtags:
+  - uxdesign
+  - uidesign
+
+# Who YOU are — this is what turns "copy" into "your twist".
+my_twist:
+  who_i_am: "Freelance UI/UX designer from Kolkata who works with real client projects"
+  audience: "Junior designers and freelancers in India trying to land better clients"
+  tone: "Practical, slightly funny, no fluff, shows real client work"
+  language: "English (Hinglish is fine for hooks)"
+  extra_rules: "Always end with a tip the viewer can use today. No fake guru claims."
+
+scrape:
+  content_types: [reels, posts]      # reels only? set to [reels]
+  posts_per_account: 20              # last N posts per creator (cost driver)
+  posts_per_hashtag: 20
+  max_age_days: 14                   # ignore anything older
+  fetch_follower_counts: true        # 1 extra cheap Apify call; enables reach-ratio
+
+scoring:
+  min_outlier_score: 2.5             # views ÷ creator's median views
+  top_n: 5                           # how many picks per digest
+  min_views: 5000                    # ignore tiny posts
+
+ai:
+  provider: gemini
+  model: gemini-2.5-flash            # change if Google renames models
+
+telegram:
+  send_thumbnails: true
+  include_description: true          # include the original IG post caption/description in the brief
+  header_sticker: ""                 # optional Telegram sticker file_id or .webp/.tgs URL before digest
+  no_picks_sticker: ""               # optional Telegram sticker file_id or URL when nothing broke out
