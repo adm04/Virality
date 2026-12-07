@@ -783,9 +783,15 @@
   const LIVE_REFRESH_MS = 15 * 60 * 1000;
   const SUGGESTED_CREATORS = [
     { handle: 'mkbhd', platform: 'youtube' }, { handle: 'MrBeast', platform: 'youtube' }, { handle: 'Fireship', platform: 'youtube' },
-    { handle: 'AlexHormozi', platform: 'youtube' }, { handle: 'aliabdaal', platform: 'youtube' }, { handle: 'veritasium', platform: 'youtube' },
-    { handle: 'farmley', platform: 'instagram' }, { handle: 'komalpandey', platform: 'instagram' }, { handle: 'garyvee', platform: 'instagram' }
+    { handle: 'AlexHormozi', platform: 'youtube' }, { handle: 'aliabdaal', platform: 'youtube' }, { handle: 'veritasium', platform: 'youtube' }
   ];
+  // AI and tech creators, suggested first when the profile's niche is AI or tech.
+  const AI_CREATORS = ['nateherk', 'nicksaraev', 'vaibhavsisinty', 'CuttingEdgeSchool', 'rileybrownai', 'BenAI92', 'josephvideoediting', 'SebastienJefferies']
+    .map(handle => ({ handle, platform: 'youtube' }));
+  const suggestedCreators = () => {
+    const niches = ((creatorProfile && creatorProfile.niches) || []).map(n => String(n).toLowerCase());
+    return niches.some(n => /ai|tech/.test(n)) ? [...AI_CREATORS, ...SUGGESTED_CREATORS] : SUGGESTED_CREATORS;
+  };
   const compact = n => (n || n === 0) ? Intl.NumberFormat('en', { notation: 'compact', maximumFractionDigits: 1 }).format(n) : '–';
 
   const Live = {
@@ -1177,7 +1183,7 @@
     if (!row) return;
     const comps = getTrackedCompetitors();
     const tracked = new Set(comps.map(c => c.handle.replace('@', '').toLowerCase()));
-    const suggestions = SUGGESTED_CREATORS.filter(s => !tracked.has(s.handle.toLowerCase())).slice(0, Math.max(0, 10 - comps.length));
+    const suggestions = suggestedCreators().filter(s => !tracked.has(s.handle.toLowerCase())).slice(0, Math.max(0, 10 - comps.length));
     row.innerHTML = `
       <button class="story story-add" id="story-add" type="button" aria-label="Add a creator">
         <span class="story-ring"><span class="story-avatar">+</span></span>
@@ -1214,7 +1220,7 @@
   const FACES_KEY = 'vantage_suggested_faces_v1';
   let suggestedFaces = (() => { try { const f = JSON.parse(localStorage.getItem(FACES_KEY) || '{}'); return Date.now() - (f._at || 0) < 864e5 ? f : {}; } catch (e) { return {}; } })();
   async function loadSuggestedFaces() {
-    const todo = SUGGESTED_CREATORS.filter(s => !suggestedFaces[`${s.platform}:${s.handle.toLowerCase()}`] && Live.status[s.platform]);
+    const todo = suggestedCreators().filter(s => !suggestedFaces[`${s.platform}:${s.handle.toLowerCase()}`] && Live.status[s.platform]);
     for (const s of todo) {
       try {
         const d = await Live.creator(s.platform, s.handle);
@@ -2141,206 +2147,6 @@
   }
 
   // ================= COMPETITOR & CREATOR TRACKING RADAR ENGINE =================
-  const DEFAULT_COMPETITORS = [
-    {
-      id: 'comp-1',
-      name: 'Fireship',
-      handle: '@Fireship',
-      platform: 'youtube',
-      niche: 'Tech & DevTools',
-      followers: '3.2M subs',
-      baselineViews: '125K',
-      uploadRate: '3 / week',
-      avatarText: 'FS',
-      topOutlier: {
-        title: 'AI Coding Agents Just Made Junior Devs Obsolete in 100 Seconds',
-        views: '1.8M',
-        multiplier: '14.4x',
-        hook: '99% of developers are writing code the wrong way in 2026. Here is why.',
-        whyViral: 'High controversy title + immediate code demonstration + extreme fear-of-missing-out angle.'
-      }
-    },
-    {
-      id: 'comp-2',
-      name: 'Farmley Foods',
-      handle: '@farmley',
-      platform: 'instagram',
-      niche: 'FMCG & D2C Snacks',
-      followers: '240K fans',
-      baselineViews: '18K',
-      uploadRate: '5 / week',
-      avatarText: 'FL',
-      topOutlier: {
-        title: 'Why 90% of "Diet" Makhana from Local Stores is secretly Fried in Palm Oil',
-        views: '260K',
-        multiplier: '14.4x',
-        hook: 'Flip your makhana packet right now. If you see this one word, throw it away.',
-        whyViral: 'Visual lab-style food test exposing commercial tricks + instant actionable kitchen check.'
-      }
-    },
-    {
-      id: 'comp-3',
-      name: 'Marques Brownlee',
-      handle: '@MKBHD',
-      platform: 'youtube',
-      niche: 'Gadgets & Tech',
-      followers: '19.1M subs',
-      baselineViews: '850K',
-      uploadRate: '2 / week',
-      avatarText: 'MK',
-      topOutlier: {
-        title: 'The Worst Product I Have Ever Reviewed: The Death of Humane AI Pin',
-        views: '9.8M',
-        multiplier: '11.5x',
-        hook: 'This gadget is thoroughly, unequivocally unusable. Here is 7 days with it.',
-        whyViral: 'Brutal unvarnished honesty from an industry titan + high stakes consumer protection.'
-      }
-    },
-    {
-      id: 'comp-4',
-      name: 'Slurrp Farm',
-      handle: '@slurpifarm',
-      platform: 'instagram',
-      niche: 'FMCG Clean Food',
-      followers: '380K fans',
-      baselineViews: '24K',
-      uploadRate: '4 / week',
-      avatarText: 'SF',
-      topOutlier: {
-        title: 'Reading the Ingredients of "Healthy" Children Biscuits under a Microscope',
-        views: '310K',
-        multiplier: '12.9x',
-        hook: 'We sent 5 top supermarket cookies to a certified food lab. The results terrified us.',
-        whyViral: 'Parental anxiety trigger + scientific proof format + wholesome zero-sugar alternative pitch.'
-      }
-    },
-    {
-      id: 'comp-5',
-      name: 'Alex Hormozi',
-      handle: '@AlexHormozi',
-      platform: 'youtube',
-      niche: 'Business & SaaS',
-      followers: '3.1M subs',
-      baselineViews: '110K',
-      uploadRate: '4 / week',
-      avatarText: 'AH',
-      topOutlier: {
-        title: 'How To Make $1,000,000 in 2026 (Even If You Have $0 Skills)',
-        views: '1.6M',
-        multiplier: '14.5x',
-        hook: 'If I lost all my money and had 30 days to survive, this is the exact offer I would sell.',
-        whyViral: 'Step-by-step whiteboard breakdown with zero gatekeeping and high conviction pacing.'
-      }
-    },
-    {
-      id: 'comp-6',
-      name: 'Pieter Levels',
-      handle: '@levelsio',
-      platform: 'instagram',
-      niche: 'Tech & Startups',
-      followers: '290K fans',
-      baselineViews: '35K',
-      uploadRate: '3 / week',
-      avatarText: 'PL',
-      topOutlier: {
-        title: 'How 1 Solo Engineer Built an AI Startup Doing $150,000/mo from a Laptop in Bali',
-        views: '480K',
-        multiplier: '13.7x',
-        hook: 'No venture capital, no employees, just 1 PHP file and Claude 3.7. Here is my setup.',
-        whyViral: 'Anti-establishment indie maker lifestyle validation + minimal tech stack simplicity.'
-      }
-    },
-    {
-      id: 'comp-7',
-      name: 'True Elements',
-      handle: '@trueelements',
-      platform: 'instagram',
-      niche: 'FMCG & D2C Snacks',
-      followers: '190K fans',
-      baselineViews: '12K',
-      uploadRate: '4 / week',
-      avatarText: 'TE',
-      topOutlier: {
-        title: 'Roasted Seeds vs Fried Chips: Why Your 4 PM Snack is Causing Afternoon Brain Fog',
-        views: '165K',
-        multiplier: '13.7x',
-        hook: 'Why do you crash every day at 4 PM? It is not lack of sleep. It is this snack.',
-        whyViral: 'Relatable daily physical symptom connected directly to a clean food solution.'
-      }
-    },
-    {
-      id: 'comp-8',
-      name: 'Hybrid Calisthenics',
-      handle: '@HybridCalisthenics',
-      platform: 'youtube',
-      niche: 'Fitness & Health',
-      followers: '4.4M subs',
-      baselineViews: '90K',
-      uploadRate: '2 / week',
-      avatarText: 'HC',
-      topOutlier: {
-        title: 'Can You Really Build A Full Chest With Only Wall Pushups?',
-        views: '1.2M',
-        multiplier: '13.3x',
-        hook: 'You do not need a $2,000 gym membership. Let us start together right here.',
-        whyViral: 'Zero-intimidation beginner friendly tone + progressive overload demonstration.'
-      }
-    },
-    {
-      id: 'comp-9',
-      name: 'Komal Pandey',
-      handle: '@komalpandey',
-      platform: 'instagram',
-      niche: 'Women in Lifestyle',
-      followers: '1.9M fans',
-      baselineViews: '380K',
-      uploadRate: '3 / week',
-      avatarText: 'KP',
-      topOutlier: {
-        title: 'How to Style 1 White Shirt in 10 Completely Different Ways (Zero Extra Clothes)',
-        views: '2.8M',
-        multiplier: '7.4x',
-        hook: 'Stop saying you have nothing to wear. Take your plain white shirt—here is outfit number 1.',
-        whyViral: 'Extreme creative utility + fast-paced aesthetic transitions that demand multiple rewatches.'
-      }
-    },
-    {
-      id: 'comp-10',
-      name: 'Tim Dessaint',
-      handle: '@timdessaint',
-      platform: 'youtube',
-      niche: 'Men in Lifestyle',
-      followers: '1.4M subs',
-      baselineViews: '160K',
-      uploadRate: '1 / week',
-      avatarText: 'TD',
-      topOutlier: {
-        title: '7 Wardrobe & Posture Rules That Quietly Make Men Look 10x More Confident',
-        views: '1.9M',
-        multiplier: '11.8x',
-        hook: 'Good style is not about loud clothes. It is 80% fit, 15% posture, and 5% knowing when to stop.',
-        whyViral: 'Pragmatic, non-judgmental style education tailored specifically for modern men.'
-      }
-    },
-    {
-      id: 'comp-11',
-      name: 'Ali Abdaal',
-      handle: '@aliabdaal',
-      platform: 'youtube',
-      niche: 'Lifestyle & Habits',
-      followers: '5.6M subs',
-      baselineViews: '320K',
-      uploadRate: '2 / week',
-      avatarText: 'AA',
-      topOutlier: {
-        title: 'How to Design a Calmer Weekly Routine (That Saves 10 Hours Every Week)',
-        views: '3.4M',
-        multiplier: '10.6x',
-        hook: 'If your calendar stresses you out, here is the exact 4-box time audit that changed my entire life.',
-        whyViral: 'Deep actionable life system that gives viewers tangible relief from daily overwhelm.'
-      }
-    }
-  ];
 
   let activeCompetitorPlatform = 'all';
   let trackedCompetitors = null;
@@ -2352,8 +2158,18 @@
   function getTrackedCompetitors() {
     if (trackedCompetitors && trackedCompetitorsKey === competitorsKey()) return trackedCompetitors;
     trackedCompetitorsKey = competitorsKey();
-    try { trackedCompetitors = JSON.parse(localStorage.getItem(trackedCompetitorsKey) || '[]'); } catch (e) { trackedCompetitors = []; }
+    const stored = localStorage.getItem(trackedCompetitorsKey);
+    try { trackedCompetitors = JSON.parse(stored || '[]'); } catch (e) { trackedCompetitors = []; }
     if (!Array.isArray(trackedCompetitors)) trackedCompetitors = [];
+    // First visit on this browser: start from the creators saved on the account, if any.
+    const starters = (creatorProfile && creatorProfile.tracked_creators) || [];
+    if (stored === null && currentUser && starters.length) {
+      trackedCompetitors = starters.map(({ handle, platform = 'youtube' }) => {
+        const h = String(handle).replace('@', '');
+        return { id: `${platform}:@${h.toLowerCase()}`, handle: '@' + h, name: '@' + h, platform, live: false, error: '', avatarText: h.slice(0, 2).toUpperCase() };
+      });
+      try { localStorage.setItem(trackedCompetitorsKey, JSON.stringify(trackedCompetitors)); } catch (e) {}
+    }
     return trackedCompetitors;
   }
 
@@ -2444,7 +2260,7 @@
         <div class="comp-empty">
           <p class="comp-empty-title">Build your competitor list</p>
           <p class="comp-empty-sub">Add creators above, or start with one of these.</p>
-          <div class="comp-suggest">${SUGGESTED_CREATORS.map(s => `
+          <div class="comp-suggest">${suggestedCreators().slice(0, 9).map(s => `
             <button class="format-pill comp-suggest-btn" data-handle="${escapeHtml(s.handle)}" data-platform="${s.platform}" type="button">@${escapeHtml(s.handle)}</button>`).join('')}
           </div>
         </div>`;
