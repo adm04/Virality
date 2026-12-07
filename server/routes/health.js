@@ -5,7 +5,7 @@
 function handleHealth(req, res) {
   const payload = {
     status: 'online',
-    service: 'Vantage Virality Intelligence Backend',
+    service: 'Virality backend',
     version: '2.0.0',
     server_time: new Date().toISOString(),
     timestamp: Math.floor(Date.now() / 1000),

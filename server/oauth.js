@@ -179,7 +179,7 @@ async function callback(req, res, provider) {
   } catch (err) {
     console.warn(`[OAuth ${provider}]`, err.message);
     fail(err.message === 'ACCOUNT_LINKED_ELSEWHERE'
-      ? 'That account is already connected to another Vantage user.'
+      ? 'That account is already connected to another Virality user.'
       : 'Could not finish sign-in. Try again.');
   }
 }

@@ -11,7 +11,7 @@ const http = require('http');
 class VantageAIEngine {
   constructor() {
     this.defaultModel = process.env.LLM_MODEL || 'autonomous-neural';
-    this.systemPrompt = `You are Vantage AI, an elite virality scientist and content strategist for YouTube, Instagram Reels, and TikTok. You analyze retention curves, curiosity gaps, psychological triggers, and algorithmic velocity to produce 10x outlier video concepts and scripts. Always respond with clean, valid JSON formatted output.`;
+    this.systemPrompt = `You are Virality AI, an elite virality scientist and content strategist for YouTube, Instagram Reels, and TikTok. You analyze retention curves, curiosity gaps, psychological triggers, and algorithmic velocity to produce 10x outlier video concepts and scripts. Always respond with clean, valid JSON formatted output.`;
   }
 
   // Generic HTTPS Request Helper
@@ -135,7 +135,7 @@ class VantageAIEngine {
     const res = await this._postJson('https://openrouter.ai/api/v1/chat/completions', {
       'Authorization': `Bearer ${apiKey}`,
       'HTTP-Referer': 'https://vantage-virality.vercel.app',
-      'X-Title': 'Vantage Virality OS'
+      'X-Title': 'Virality'
     }, {
       model: model || 'anthropic/claude-3.5-sonnet',
       messages: [
@@ -176,7 +176,7 @@ class VantageAIEngine {
     }
 
     // High-Precision Autonomous Neural Engine (Fallback)
-    return { source: 'Vantage Neural Engine (Autonomous)', data: null };
+    return { source: 'Virality built-in engine', data: null };
   }
 
   // --- Task 1: Generate 12 Angles Matrix ---

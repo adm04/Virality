@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Vantage</title>
+  <title>Virality</title>
   <meta name="description" content="Find what is going viral in your niche and turn it into your next video.">
   
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -11,9 +11,9 @@
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
 
   <!-- Favicon -->
-  <link rel="icon" type="image/svg+xml" href="favicon.svg?v=2">
-  <link rel="alternate icon" type="image/svg+xml" href="favicon.svg?v=2">
-  <link rel="apple-touch-icon" href="favicon.svg?v=2">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg?v=4">
+  <link rel="alternate icon" type="image/svg+xml" href="favicon.svg?v=4">
+  <link rel="apple-touch-icon" href="favicon.svg?v=4">
   
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
   <meta http-equiv="Pragma" content="no-cache">
@@ -21,9 +21,16 @@
 
   <!-- Lucide Icons Official Script -->
 
-  <link rel="stylesheet" href="style.css?v=20261207-live1">
+  <link rel="stylesheet" href="style.css?v=20261207-lumio4">
 </head>
-<body>
+<body class="is-loading">
+  <div class="app-loader" id="app-loader" role="status" aria-label="Loading">
+    <svg class="loader-mark" viewBox="0 0 120 120" aria-hidden="true">
+      <defs><linearGradient id="lg" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#2b7a8f"/><stop offset="1" stop-color="#06283a"/></linearGradient></defs>
+      <path class="loader-v" d="M28 50 L54 88 L90 38"/>
+      <path class="loader-head" d="M68 36 H92 V60"/>
+    </svg>
+  </div>
 
   <!-- Accessible Skip Link for Screen Readers & Keyboard Navigation -->
   <a href="#main-content" class="skip-link">Skip to Main Content</a>
@@ -35,11 +42,11 @@
       <!-- Sidebar Header / Workspace Switcher -->
       <div class="sidebar-header">
         <div class="sidebar-brand-group">
-          <a href="#" class="brand-mark" title="Vantage Virality OS" aria-label="Vantage Home">
-            <img src="favicon.svg" alt="Vantage Logo" width="28" height="28">
+          <a href="#" class="brand-mark" title="Virality" aria-label="Virality home">
+            <img src="favicon.svg?v=4" alt="" width="32" height="32">
           </a>
           <div class="brand-text-wrap">
-            <span class="brand-title">Vantage</span>
+            <span class="brand-title">Virality</span>
             <span class="brand-badge">Virality OS</span>
           </div>
         </div>
@@ -70,23 +77,23 @@
         <div class="nav-group">
           <span class="nav-group-label">Discover</span>
           <nav class="nav-stack">
-            <button class="nav-item active" data-tooltip="Trending Outliers (⌘1)" id="nav-trending" aria-label="Trending Outliers" type="button">
+            <button class="nav-item active" data-tooltip="Trending Outliers (⌘1)" id="nav-trending" aria-label="Outliers" type="button">
               <svg class="hgi hgi-flame" viewBox="0 0 24 24" fill="none"><path d="M13.8561 22C26.0783 19 19.2338 7 10.9227 2C9.9453 5.5 8.47838 6.5 5.54497 10C1.66121 14.6339 3.5895 20 8.96719 22C8.1524 21 6.04958 18.9008 7.5 16C8 15 9 14 8.5 12C9.47778 12.5 11.5 13 12 15.5C12.8148 14.5 13.6604 12.4 12.8783 10C19 14.5 16.5 19 13.8561 22Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></svg>
               <span class="nav-label">Outliers</span>
               <span class="nav-indicator" aria-hidden="true"></span>
             </button>
 
-            <button class="nav-item" data-tooltip="AI Ideas Generator (⌘2)" id="nav-ideas" aria-label="AI Content Ideas" type="button">
+            <button class="nav-item" data-tooltip="AI Ideas Generator (⌘2)" id="nav-ideas" aria-label="Ideas" type="button">
               <svg class="hgi hgi-lightbulb" viewBox="0 0 24 24" fill="none"><path d="M8 16.4998C6.7725 15.4011 6 13.7768 6 11.9998C6 8.68605 8.68629 5.99976 12 5.99976C15.3137 5.99976 18 8.68605 18 11.9998C18 13.7768 17.2275 15.4011 16 16.4998" stroke="currentColor" stroke-linecap="round" stroke-width="1.5"/><path d="M12 11.9998V16.4998" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M9.5 18.9998H14.5" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M10.5 21.4998H13.5" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M3.5 11.9998H2.5M5.98438 5.97632L5.23438 5.23022M18.0195 5.97632L18.7695 5.23022M21.5 11.9998H20.5M12 2.49976V3.49976" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></svg>
               <span class="nav-label">Ideas</span>
             </button>
 
-            <button class="nav-item" data-tooltip="Content Intelligence (⌘3)" id="nav-search" aria-label="Search Content Intelligence" type="button">
+            <button class="nav-item" data-tooltip="Content Intelligence (⌘3)" id="nav-search" aria-label="Search" type="button">
               <svg class="hgi hgi-search" viewBox="0 0 24 24" fill="none"><path d="M17 17L21 21" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M19 11C19 6.58172 15.4183 3 11 3C6.58172 3 3 6.58172 3 11C3 15.4183 6.58172 19 11 19C15.4183 19 19 15.4183 19 11Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></svg>
               <span class="nav-label">Search</span>
             </button>
 
-            <button class="nav-item" data-tooltip="Competitor Radar (Instagram & YouTube)" id="nav-competitors" aria-label="Competitor Radar" type="button">
+            <button class="nav-item" data-tooltip="Competitor Radar (Instagram & YouTube)" id="nav-competitors" aria-label="Competitors" type="button">
               <svg class="hgi hgi-crosshair" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M12 2V5" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M12 19V22" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M22 12L19 11.9993" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M5 12H2" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M12 10V14" stroke="currentColor" stroke-linecap="round" stroke-width="1.5"/><path d="M14 12L10.0156 11.9902" stroke="currentColor" stroke-linecap="round" stroke-width="1.5"/></svg>
               <span class="nav-label">Competitors</span>
             </button>
@@ -97,18 +104,18 @@
         <div class="nav-group">
           <span class="nav-group-label">Create</span>
           <nav class="nav-stack">
-            <button class="nav-item" data-tooltip="Content Library (⌘4)" id="nav-library" aria-label="Your Production Library" type="button">
+            <button class="nav-item" data-tooltip="Content Library (⌘4)" id="nav-library" aria-label="Library" type="button">
               <svg class="hgi hgi-folder-kanban" viewBox="0 0 24 24" fill="none"><path d="M13.6656 6.49446H16C18.8284 6.49446 20.2426 6.49446 21.1213 7.37314C22 8.25182 22 9.66603 22 12.4945V14.5C22 17.3284 22 18.7426 21.1213 19.6213C20.2426 20.5 18.8284 20.5 16 20.5H8C5.17157 20.5 3.75736 20.5 2.87868 19.6213C2 18.7426 2 17.3284 2 14.5V8.99183C2 6.65409 2 5.48521 2.61604 4.67881C2.7778 4.46706 2.96706 4.2778 3.17881 4.11604C3.98521 3.5 5.15409 3.5 7.49183 3.5C8.16633 3.5 8.50358 3.5 8.81392 3.60442C8.8976 3.63257 8.97932 3.66623 9.05854 3.70518C9.35239 3.84965 9.59179 4.08719 10.0706 4.56227L10.8483 5.33389C11.4254 5.9066 11.714 6.19295 12.08 6.3437C12.446 6.49446 12.8525 6.49446 13.6656 6.49446Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></svg>
               <span class="nav-label">Library</span>
               <span class="nav-badge-count" id="sidebar-lib-count">3</span>
             </button>
 
-            <button class="nav-item" data-tooltip="AI Script Studio" id="nav-sidebar-script-studio" aria-label="AI Script Studio" type="button">
+            <button class="nav-item" data-tooltip="AI Script Studio" id="nav-sidebar-script-studio" aria-label="Scripts" type="button">
               <svg class="hgi hgi-clapperboard" viewBox="0 0 24 24" fill="none"><path d="M2.5 10.5C2.5 6.72876 2.5 4.84315 3.67157 3.67157C4.84315 2.5 6.72876 2.5 10.5 2.5H13.5C17.2712 2.5 19.1569 2.5 20.3284 3.67157C21.5 4.84315 21.5 6.72876 21.5 10.5V13.5C21.5 17.2712 21.5 19.1569 20.3284 20.3284C19.1569 21.5 17.2712 21.5 13.5 21.5H10.5C6.72876 21.5 4.84315 21.5 3.67157 20.3284C2.5 19.1569 2.5 17.2712 2.5 13.5V10.5Z" stroke="currentColor" stroke-width="1.5"/><path d="M3 8H22" stroke="currentColor" stroke-width="1.5"/><path d="M6 8L11.5 2.5" stroke="currentColor" stroke-width="1.5"/><path d="M13 8L18.5 2.5" stroke="currentColor" stroke-width="1.5"/><path d="M6.5 17.5H10.5" stroke="currentColor" stroke-linecap="round" stroke-width="1.5"/><path d="M6.5 13.5L15.5 13.5" stroke="currentColor" stroke-linecap="round" stroke-width="1.5"/></svg>
               <span class="nav-label">Scripts</span>
             </button>
 
-            <button class="nav-item" data-tooltip="Virality Hook Scorer" id="nav-sidebar-scorer" aria-label="Virality Hook Scorer" type="button">
+            <button class="nav-item" data-tooltip="Virality Hook Scorer" id="nav-sidebar-scorer" aria-label="Hook scorer" type="button">
               <svg class="hgi hgi-sparkles" viewBox="0 0 24 24" fill="none"><path d="M15 2L15.5387 4.39157C15.9957 6.42015 17.5798 8.00431 19.6084 8.46127L22 9L19.6084 9.53873C17.5798 9.99569 15.9957 11.5798 15.5387 13.6084L15 16L14.4613 13.6084C14.0043 11.5798 12.4202 9.99569 10.3916 9.53873L8 9L10.3916 8.46127C12.4201 8.00431 14.0043 6.42015 14.4613 4.39158L15 2Z" stroke="currentColor" stroke-linejoin="round" stroke-width="1.5"/><path d="M7 12L7.38481 13.7083C7.71121 15.1572 8.84275 16.2888 10.2917 16.6152L12 17L10.2917 17.3848C8.84275 17.7112 7.71121 18.8427 7.38481 20.2917L7 22L6.61519 20.2917C6.28879 18.8427 5.15725 17.7112 3.70827 17.3848L2 17L3.70827 16.6152C5.15725 16.2888 6.28879 15.1573 6.61519 13.7083L7 12Z" stroke="currentColor" stroke-linejoin="round" stroke-width="1.5"/></svg>
               <span class="nav-label">Hook scorer</span>
             </button>
@@ -119,17 +126,17 @@
         <div class="nav-group">
           <span class="nav-group-label">Tools</span>
           <nav class="nav-stack">
-            <button class="nav-item" data-tooltip="Analyse a video" id="nav-sidebar-analyze" aria-label="Analyse a video" type="button">
+            <button class="nav-item" data-tooltip="Analyse a video" id="nav-sidebar-analyze" aria-label="Analyse video" type="button">
               <svg class="hgi hgi-video" viewBox="0 0 24 24" fill="none"><path d="M2 11C2 7.70017 2 6.05025 3.02513 5.02513C4.05025 4 5.70017 4 9 4H10C13.2998 4 14.9497 4 15.9749 5.02513C17 6.05025 17 7.70017 17 11V13C17 16.2998 17 17.9497 15.9749 18.9749C14.9497 20 13.2998 20 10 20H9C5.70017 20 4.05025 20 3.02513 18.9749C2 17.9497 2 16.2998 2 13V11Z" stroke="currentColor" stroke-width="1.5"/><path d="M17 8.90585L17.1259 8.80196C19.2417 7.05623 20.2996 6.18336 21.1498 6.60482C22 7.02628 22 8.42355 22 11.2181V12.7819C22 15.5765 22 16.9737 21.1498 17.3952C20.2996 17.8166 19.2417 16.9438 17.1259 15.198L17 15.0941" stroke="currentColor" stroke-linecap="round" stroke-width="1.5"/></svg>
               <span class="nav-label">Analyse video</span>
             </button>
 
-            <button class="nav-item" data-tooltip="Channel Outlier Scanner" id="nav-sidebar-scanner" aria-label="Channel Outlier Scanner" type="button">
+            <button class="nav-item" data-tooltip="Channel Outlier Scanner" id="nav-sidebar-scanner" aria-label="Channel scan" type="button">
               <svg class="hgi hgi-scan" viewBox="0 0 24 24" fill="none"><path d="M6 12H18" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M8 21C7.07069 21 6.60603 21 6.21964 20.9231C4.63288 20.6075 3.39249 19.3671 3.07686 17.7804C3 17.394 3 16.9293 3 16M16 21C16.9293 21 17.394 21 17.7804 20.9231C19.3671 20.6075 20.6075 19.3671 20.9231 17.7804C21 17.394 21 16.9293 21 16M8 3C7.07069 3 6.60603 3 6.21964 3.07686C4.63288 3.39249 3.39249 4.63288 3.07686 6.21964C3 6.60603 3 7.07069 3 8M16 3C16.9293 3 17.394 3 17.7804 3.07686C19.3671 3.39249 20.6075 4.63288 20.9231 6.21964C21 6.60603 21 7.07069 21 8" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></svg>
               <span class="nav-label">Channel scan</span>
             </button>
 
-            <button class="nav-item" data-tooltip="Account Settings & Niches" id="nav-settings" aria-label="Open Account Settings" type="button">
+            <button class="nav-item" data-tooltip="Account Settings & Niches" id="nav-settings" aria-label="Settings" type="button">
               <svg class="hgi hgi-settings" viewBox="0 0 24 24" fill="none"><path d="M3.95631 10.5829L3.03254 9.07084C2.74505 8.60024 2.7389 8.00978 3.01652 7.5333L3.63533 6.47124C3.90953 6.00064 4.41721 5.71571 4.96162 5.7269L6.69131 5.76245C6.92616 5.76728 7.15379 5.68727 7.34333 5.54846C7.79531 5.21745 8.28334 4.93276 8.80042 4.70139C9.01191 4.60675 9.19222 4.45165 9.30469 4.24903L10.1203 2.77965C10.3847 2.30328 10.8865 2.00781 11.4312 2.00781H12.6937C13.2384 2.00781 13.7403 2.30329 14.0047 2.77966L14.8202 4.24902C14.9327 4.45165 15.113 4.60675 15.3245 4.70139C15.8416 4.93274 16.3296 5.2174 16.7815 5.54838C16.9711 5.68718 17.1987 5.76718 17.4336 5.76235L19.1634 5.72676C19.7078 5.71557 20.2155 6.00049 20.4897 6.47111L21.1085 7.53314C21.3862 8.00963 21.38 8.60009 21.0925 9.07068L20.1687 10.5828C20.0481 10.7803 20.002 11.0134 20.0235 11.2439C20.0707 11.7486 20.0707 12.267 20.0235 12.7717C20.002 13.0022 20.0481 13.2353 20.1687 13.4329L21.0924 14.9448C21.3799 15.4154 21.3861 16.0058 21.1084 16.4823L20.4896 17.5444C20.2154 18.015 19.7077 18.2999 19.1633 18.2887L17.4338 18.2531C17.1989 18.2483 16.9713 18.3283 16.7817 18.4671C16.3297 18.7982 15.8416 19.0829 15.3245 19.3142C15.113 19.4089 14.9327 19.564 14.8202 19.7666L14.0047 21.236C13.7403 21.7123 13.2384 22.0078 12.6937 22.0078H11.4312C10.8866 22.0078 10.3847 21.7123 10.1203 21.236L9.30468 19.7665C9.19222 19.5639 9.01191 19.4088 8.80042 19.3142C8.28329 19.0828 7.79519 18.798 7.34316 18.467C7.15362 18.3282 6.92597 18.2482 6.69111 18.253L4.96175 18.2886C4.41733 18.2998 3.90963 18.0148 3.63543 17.5442L3.01663 16.4822C2.739 16.0057 2.74515 15.4152 3.03264 14.9446L3.95631 13.4327C4.07699 13.2351 4.12309 13.002 4.10154 12.7715C4.05437 12.267 4.05438 11.7486 4.10154 11.244C4.12308 11.0135 4.07699 10.7805 3.95631 10.5829Z" stroke="currentColor" stroke-width="1.5"/><circle cx="12.0625" cy="12.0078" r="3.5" stroke="currentColor" stroke-width="1.5"/></svg>
               <span class="nav-label">Settings</span>
             </button>
@@ -169,7 +176,7 @@
             <span>Preferences</span>
           </button>
 
-          <button class="btn btn-primary" id="btn-score-new" aria-label="Score New Hook" type="button">
+          <button class="btn btn-primary" id="btn-score-new" aria-label="Score a hook" type="button">
             <svg class="hgi hgi-plus" viewBox="0 0 24 24" fill="none"><path d="M12.001 4.00101V20.001" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M20.001 12.001L4.00098 12.001" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></svg>
             <span>Score a hook</span>
             <span class="kbd-badge" aria-hidden="true">N</span>
@@ -177,7 +184,7 @@
 
           <!-- Topbar Auth Action (Dynamic Profile or Sign In) -->
           <div class="topbar-auth-wrapper" id="topbar-auth-container">
-            <button class="btn-user-chip" id="topbar-profile-btn" title="View Account Profile" aria-label="View Account Profile" type="button">
+            <button class="btn-user-chip" id="topbar-profile-btn" title="Account" type="button">
               <div class="chip-avatar" id="topbar-avatar-initials">AM</div>
               <span class="chip-name" id="topbar-chip-name">Arka M.</span>
               <span class="chip-badge" id="topbar-tier-badge">PRO</span>
@@ -190,42 +197,115 @@
         </div>
       </div>
 
-      <!-- WELCOME HERO & TELEMETRY SECTION (Proper SaaS Alignment, No Void) -->
-      <section class="hero-welcome-section animate-fade">
-        <div class="hero-welcome-left">
-          <h1 class="hero-title"><span id="hero-greeting">Good day</span>, <span id="hero-user-name">Arka.</span></h1>
-          <script>
-            (function() {
-              try {
-                var h = new Date().getHours();
-                var g = (h >= 5 && h < 12) ? 'Good morning' : (h >= 12 && h < 17) ? 'Good afternoon' : 'Good evening';
-                var el = document.getElementById('hero-greeting');
-                if (el) el.textContent = g;
-              } catch (e) {}
-            })();
-          </script>
-          <p class="hero-subtitle">Here's what's worth making today.</p>
 
-          <!-- Creator Persona Badges (Balanced Horizontal Flex Wrap) -->
-          <div class="creator-persona-summary" id="creator-persona-chips">
-            <!-- Dynamically populated from creator_profiles with Lucide check icons -->
-          </div>
+
+      <header class="hero-banner">
+        <div class="hero-copy">
+          <h1 class="hero-title"><span id="hero-greeting">Good day</span>, <span id="hero-user-name">creator</span></h1>
+          <p class="hero-sub">Who in your space is breaking out right now, and what to make next.</p>
         </div>
-
-      </section>
+        <div class="dash-tabs" role="tablist" aria-label="Dashboard view">
+          <button class="dash-tab active" role="tab" aria-selected="true" data-pane="spy" type="button">Spy</button>
+          <button class="dash-tab" role="tab" aria-selected="false" data-pane="next" type="button">Next video</button>
+        </div>
+        <div class="stories-row hero-stories" id="competitor-stories" aria-label="Your competitors"></div>
+      </header>
 
       <div class="dash-grid">
         <div class="dash-center">
-          <div class="stories-card" aria-label="Competitors">
-            <div class="stories-row" id="competitor-stories"></div>
-          </div>
-
-          <div class="dash-tabs" role="tablist">
-            <button class="dash-tab active" role="tab" aria-selected="true" data-pane="spy" type="button">Spy your competitors</button>
-            <button class="dash-tab" role="tab" aria-selected="false" data-pane="next" type="button">Next video you should make</button>
-          </div>
-
           <div class="dash-pane" data-pane="spy">
+            <div class="bento">
+              <article class="card card-stat">
+                <div class="card-head"><span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" width="18" height="18"><path d="M3 17l6-6 4 4 8-8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M15 7h6v6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><h2 class="card-title">Breakout posts</h2></div>
+                <div class="stat-body">
+                  <div>
+                    <p class="stat-big" id="kpi-breakouts">0</p>
+                    <p class="stat-sub"><strong id="kpi-best">–</strong> best · <span id="kpi-tracked">0</span> creators</p>
+                  </div>
+                  <div class="chart chart-spark" id="chart-trend" role="img" aria-label="Best outlier per day"></div>
+                </div>
+              </article>
+              <article class="card card-chart">
+                <div class="card-head"><div><p class="card-kicker">Breakout map</p><p class="card-big" id="kpi-best-views">–</p></div></div>
+                <div class="chart" id="chart-breakouts" role="img" aria-label="Recent posts by how far above usual views they performed"></div>
+              </article>
+              <article class="card card-insight" id="kpi-top-post"></article>
+              <article class="card card-share">
+                <div class="card-head"><div><h2 class="card-title">Who is breaking out</h2><p class="card-sub">Share of breakout views</p></div></div>
+                <div class="share-list" id="chart-share"></div>
+              </article>
+              <article class="card card-activity">
+                <div class="card-head"><h2 class="card-title">Recent posts</h2><button class="link-btn" id="btn-view-all-posts" type="button">View all</button></div>
+                <div class="activity-list" id="activity-list"></div>
+              </article>
+              <article class="card card-perf">
+                <div class="card-head"><div><h2 class="card-title">Creator performance</h2><p class="card-sub">Views per post against their usual</p></div>
+                  <select class="pill-select" id="perf-creator" aria-label="Creator"></select></div>
+                <div class="chart" id="chart-perf" role="img" aria-label="Views per recent post"></div>
+              </article>
+            </div>
+            <section class="dashboard-section animate-fade delay-3" id="section-competitors" aria-labelledby="heading-competitors">
+        <div class="section-header-row">
+          <div class="section-title-wrap">
+            <div>
+              <h2 class="section-heading" id="heading-competitors">Your list</h2>
+              
+            </div>
+          </div>
+
+          <div class="section-actions-row">
+            <!-- Platform Switcher: All / YouTube / Instagram -->
+            <div class="platform-filter-bar" id="competitor-platform-filters" role="group" aria-label="Filter Competitors by Platform">
+              <button class="format-pill active" data-platform="all" type="button">All</button>
+              <button class="format-pill" data-platform="youtube" type="button">
+                <svg class="hgi hgi-youtube" viewBox="0 0 24 24" fill="none"><path d="M12 20.5C13.8097 20.5 15.5451 20.3212 17.1534 19.9934C19.1623 19.5839 20.1668 19.3791 21.0834 18.2006C22 17.0221 22 15.6693 22 12.9635V11.0365C22 8.33073 22 6.97787 21.0834 5.79937C20.1668 4.62088 19.1623 4.41613 17.1534 4.00662C15.5451 3.67877 13.8097 3.5 12 3.5C10.1903 3.5 8.45489 3.67877 6.84656 4.00662C4.83766 4.41613 3.83321 4.62088 2.9166 5.79937C2 6.97787 2 8.33073 2 11.0365V12.9635C2 15.6693 2 17.0221 2.9166 18.2006C3.83321 19.3791 4.83766 19.5839 6.84656 19.9934C8.45489 20.3212 10.1903 20.5 12 20.5Z" stroke="currentColor" stroke-width="1.5"/><path d="M15.9621 12.3129C15.8137 12.9187 15.0241 13.3538 13.4449 14.2241C11.7272 15.1705 10.8684 15.6438 10.1728 15.4615C9.9372 15.3997 9.7202 15.2911 9.53799 15.1438C9 14.7089 9 13.8059 9 12C9 10.1941 9 9.29112 9.53799 8.85618C9.7202 8.70886 9.9372 8.60029 10.1728 8.53854C10.8684 8.35621 11.7272 8.82945 13.4449 9.77593C15.0241 10.6462 15.8137 11.0813 15.9621 11.6871C16.0126 11.8933 16.0126 12.1067 15.9621 12.3129Z" stroke="currentColor" stroke-linejoin="round" stroke-width="1.5"/></svg>
+                <span>YouTube</span>
+              </button>
+              <button class="format-pill" data-platform="instagram" type="button">
+                <svg class="hgi hgi-instagram" viewBox="0 0 24 24" fill="none"><path d="M3 12C3 7.75736 3 5.63604 4.31802 4.31802C5.63604 3 7.75736 3 12 3C16.2426 3 18.364 3 19.682 4.31802C21 5.63604 21 7.75736 21 12C21 16.2426 21 18.364 19.682 19.682C18.364 21 16.2426 21 12 21C7.75736 21 5.63604 21 4.31802 19.682C3 18.364 3 16.2426 3 12Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M16 12C16 14.2091 14.2091 16 12 16C9.79086 16 8 14.2091 8 12C8 9.79086 9.79086 8 12 8C14.2091 8 16 9.79086 16 12Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M17.3748 6.75024H17.2498M17.4998 6.75024C17.4998 6.88832 17.3878 7.00024 17.2498 7.00024C17.1117 7.00024 16.9998 6.88832 16.9998 6.75024C16.9998 6.61217 17.1117 6.50024 17.2498 6.50024C17.3878 6.50024 17.4998 6.61217 17.4998 6.75024Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></svg>
+                <span>Instagram</span>
+              </button>
+            </div>
+
+            <button class="btn btn-secondary btn-sm" id="btn-open-channel-inspector-direct" type="button">
+              <svg class="hgi hgi-scan" viewBox="0 0 24 24" fill="none"><path d="M6 12H18" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M8 21C7.07069 21 6.60603 21 6.21964 20.9231C4.63288 20.6075 3.39249 19.3671 3.07686 17.7804C3 17.394 3 16.9293 3 16M16 21C16.9293 21 17.394 21 17.7804 20.9231C19.3671 20.6075 20.6075 19.3671 20.9231 17.7804C21 17.394 21 16.9293 21 16M8 3C7.07069 3 6.60603 3 6.21964 3.07686C4.63288 3.39249 3.39249 4.63288 3.07686 6.21964C3 6.60603 3 7.07069 3 8M16 3C16.9293 3 17.394 3 17.7804 3.07686C19.3671 3.39249 20.6075 4.63288 20.9231 6.21964C21 6.60603 21 7.07069 21 8" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></svg>
+              <span>Deep Channel Scanner</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- COMPETITOR SEARCH & QUICK-FETCH BAR -->
+        <div class="competitor-fetch-bar-card">
+          <form class="competitor-fetch-input-group" id="form-fetch-competitor" onsubmit="return false;">
+            <svg class="hgi hgi-search" viewBox="0 0 24 24" fill="none"><path d="M17 17L21 21" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M19 11C19 6.58172 15.4183 3 11 3C6.58172 3 3 6.58172 3 11C3 15.4183 6.58172 19 11 19C15.4183 19 19 15.4183 19 11Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></svg>
+            <input type="text" id="input-competitor-handle" class="competitor-fetch-input" placeholder="Add a creator, e.g. @mkbhd" autocomplete="off">
+            <select id="select-competitor-platform" class="competitor-platform-select" aria-label="Select Platform">
+              <option value="youtube">YouTube</option>
+              <option value="instagram">Instagram</option>
+            </select>
+            <button class="btn btn-primary btn-sm" id="btn-fetch-competitor" type="submit">
+              <svg class="hgi hgi-scan" viewBox="0 0 24 24" fill="none"><path d="M6 12H18" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M8 21C7.07069 21 6.60603 21 6.21964 20.9231C4.63288 20.6075 3.39249 19.3671 3.07686 17.7804C3 17.394 3 16.9293 3 16M16 21C16.9293 21 17.394 21 17.7804 20.9231C19.3671 20.6075 20.6075 19.3671 20.9231 17.7804C21 17.394 21 16.9293 21 16M8 3C7.07069 3 6.60603 3 6.21964 3.07686C4.63288 3.39249 3.39249 4.63288 3.07686 6.21964C3 6.60603 3 7.07069 3 8M16 3C16.9293 3 17.394 3 17.7804 3.07686C19.3671 3.39249 20.6075 4.63288 20.9231 6.21964C21 6.60603 21 7.07069 21 8" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></svg>
+              <span>Add</span>
+            </button>
+          </form>
+
+          <!-- Quick presets for popular competitors across niches -->
+          <div class="competitor-presets-row">
+            <span class="preset-label">Quick Presets:</span>
+            <button class="preset-chip" data-handle="komalpandey" data-platform="instagram" type="button">@komalpandey (Women Lifestyle)</button>
+            <button class="preset-chip" data-handle="timdessaint" data-platform="youtube" type="button">@timdessaint (Men Lifestyle)</button>
+            <button class="preset-chip" data-handle="farmley" data-platform="instagram" type="button">@farmley (FMCG Snacks)</button>
+            <button class="preset-chip" data-handle="Fireship" data-platform="youtube" type="button">@Fireship (Tech)</button>
+            <button class="preset-chip" data-handle="MKBHD" data-platform="youtube" type="button">@MKBHD (Gadgets)</button>
+            <button class="preset-chip" data-handle="AlexHormozi" data-platform="youtube" type="button">@AlexHormozi (Business)</button>
+          </div>
+        </div>
+
+        <!-- COMPETITOR CARDS GRID (3-4 Cards Per Row) -->
+        <div class="competitor-cards-grid" id="competitor-cards-container">
+          <!-- Rendered dynamically -->
+        </div>
+      </section>
             <section class="dashboard-section animate-fade delay-1" id="section-trending" aria-labelledby="heading-trending">
         <div class="section-header-row">
           <div class="section-title-wrap">
@@ -237,7 +317,7 @@
 
           <div class="section-actions-row">
             <!-- Format Filter Pills -->
-            <div class="platform-filter-bar" id="trending-platform-filters" role="tablist" aria-label="Filter Trends by Platform">
+            <div class="platform-filter-bar" id="trending-platform-filters" role="group" aria-label="Filter Trends by Platform">
               <button class="format-pill active" data-platform="all">All</button>
               <button class="format-pill" data-platform="youtube">YouTube</button>
               <button class="format-pill" data-platform="shorts">Shorts</button>
@@ -252,7 +332,7 @@
         </div>
 
         <!-- Niche / Genre Filter Pills Bar (100% Vector Lucide Icons, Proper Card Container) -->
-        <div class="niche-filter-bar-card" id="trending-niche-filters" role="tablist" aria-label="Filter Trends by Genre / Niche">
+        <div class="niche-filter-bar-card" id="trending-niche-filters" role="group" aria-label="Filter Trends by Genre / Niche">
           <span class="genre-filter-label">
             <svg class="hgi hgi-layers" viewBox="0 0 24 24" fill="none"><path d="M8.64298 3.14559L6.93816 3.93362C4.31272 5.14719 3 5.75397 3 6.75C3 7.74603 4.31272 8.35281 6.93817 9.56638L8.64298 10.3544C10.2952 11.1181 11.1214 11.5 12 11.5C12.8786 11.5 13.7048 11.1181 15.357 10.3544L17.0618 9.56638C19.6873 8.35281 21 7.74603 21 6.75C21 5.75397 19.6873 5.14719 17.0618 3.93362L15.357 3.14559C13.7048 2.38186 12.8786 2 12 2C11.1214 2 10.2952 2.38186 8.64298 3.14559Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M20.788 11.0972C20.9293 11.2959 21 11.5031 21 11.7309C21 12.7127 19.6873 13.3109 17.0618 14.5072L15.357 15.284C13.7048 16.0368 12.8786 16.4133 12 16.4133C11.1214 16.4133 10.2952 16.0368 8.64298 15.284L6.93817 14.5072C4.31272 13.3109 3 12.7127 3 11.7309C3 11.5031 3.07067 11.2959 3.212 11.0972" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M20.3767 16.2661C20.7922 16.5971 21 16.927 21 17.3176C21 18.2995 19.6873 18.8976 17.0618 20.0939L15.357 20.8707C13.7048 21.6236 12.8786 22 12 22C11.1214 22 10.2952 21.6236 8.64298 20.8707L6.93817 20.0939C4.31272 18.8976 3 18.2995 3 17.3176C3 16.927 3.20778 16.5971 3.62334 16.2661" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></svg>
             <span>Genre:</span>
@@ -316,69 +396,9 @@
           <!-- Dynamically populated from trend engine -->
         </div>
       </section>
+            
 
-            <section class="dashboard-section animate-fade delay-3" id="section-competitors" aria-labelledby="heading-competitors">
-        <div class="section-header-row">
-          <div class="section-title-wrap">
-            <div>
-              <h2 class="section-heading" id="heading-competitors">Competitors</h2>
-              
-            </div>
-          </div>
-
-          <div class="section-actions-row">
-            <!-- Platform Switcher: All / YouTube / Instagram -->
-            <div class="platform-filter-bar" id="competitor-platform-filters" role="tablist" aria-label="Filter Competitors by Platform">
-              <button class="format-pill active" data-platform="all" type="button">All</button>
-              <button class="format-pill" data-platform="youtube" type="button">
-                <svg class="hgi hgi-youtube" viewBox="0 0 24 24" fill="none"><path d="M12 20.5C13.8097 20.5 15.5451 20.3212 17.1534 19.9934C19.1623 19.5839 20.1668 19.3791 21.0834 18.2006C22 17.0221 22 15.6693 22 12.9635V11.0365C22 8.33073 22 6.97787 21.0834 5.79937C20.1668 4.62088 19.1623 4.41613 17.1534 4.00662C15.5451 3.67877 13.8097 3.5 12 3.5C10.1903 3.5 8.45489 3.67877 6.84656 4.00662C4.83766 4.41613 3.83321 4.62088 2.9166 5.79937C2 6.97787 2 8.33073 2 11.0365V12.9635C2 15.6693 2 17.0221 2.9166 18.2006C3.83321 19.3791 4.83766 19.5839 6.84656 19.9934C8.45489 20.3212 10.1903 20.5 12 20.5Z" stroke="currentColor" stroke-width="1.5"/><path d="M15.9621 12.3129C15.8137 12.9187 15.0241 13.3538 13.4449 14.2241C11.7272 15.1705 10.8684 15.6438 10.1728 15.4615C9.9372 15.3997 9.7202 15.2911 9.53799 15.1438C9 14.7089 9 13.8059 9 12C9 10.1941 9 9.29112 9.53799 8.85618C9.7202 8.70886 9.9372 8.60029 10.1728 8.53854C10.8684 8.35621 11.7272 8.82945 13.4449 9.77593C15.0241 10.6462 15.8137 11.0813 15.9621 11.6871C16.0126 11.8933 16.0126 12.1067 15.9621 12.3129Z" stroke="currentColor" stroke-linejoin="round" stroke-width="1.5"/></svg>
-                <span>YouTube</span>
-              </button>
-              <button class="format-pill" data-platform="instagram" type="button">
-                <svg class="hgi hgi-instagram" viewBox="0 0 24 24" fill="none"><path d="M3 12C3 7.75736 3 5.63604 4.31802 4.31802C5.63604 3 7.75736 3 12 3C16.2426 3 18.364 3 19.682 4.31802C21 5.63604 21 7.75736 21 12C21 16.2426 21 18.364 19.682 19.682C18.364 21 16.2426 21 12 21C7.75736 21 5.63604 21 4.31802 19.682C3 18.364 3 16.2426 3 12Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M16 12C16 14.2091 14.2091 16 12 16C9.79086 16 8 14.2091 8 12C8 9.79086 9.79086 8 12 8C14.2091 8 16 9.79086 16 12Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M17.3748 6.75024H17.2498M17.4998 6.75024C17.4998 6.88832 17.3878 7.00024 17.2498 7.00024C17.1117 7.00024 16.9998 6.88832 16.9998 6.75024C16.9998 6.61217 17.1117 6.50024 17.2498 6.50024C17.3878 6.50024 17.4998 6.61217 17.4998 6.75024Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></svg>
-                <span>Instagram</span>
-              </button>
-            </div>
-
-            <button class="btn btn-secondary btn-sm" id="btn-open-channel-inspector-direct" type="button">
-              <svg class="hgi hgi-scan" viewBox="0 0 24 24" fill="none"><path d="M6 12H18" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M8 21C7.07069 21 6.60603 21 6.21964 20.9231C4.63288 20.6075 3.39249 19.3671 3.07686 17.7804C3 17.394 3 16.9293 3 16M16 21C16.9293 21 17.394 21 17.7804 20.9231C19.3671 20.6075 20.6075 19.3671 20.9231 17.7804C21 17.394 21 16.9293 21 16M8 3C7.07069 3 6.60603 3 6.21964 3.07686C4.63288 3.39249 3.39249 4.63288 3.07686 6.21964C3 6.60603 3 7.07069 3 8M16 3C16.9293 3 17.394 3 17.7804 3.07686C19.3671 3.39249 20.6075 4.63288 20.9231 6.21964C21 6.60603 21 7.07069 21 8" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></svg>
-              <span>Deep Channel Scanner</span>
-            </button>
-          </div>
-        </div>
-
-        <!-- COMPETITOR SEARCH & QUICK-FETCH BAR -->
-        <div class="competitor-fetch-bar-card">
-          <form class="competitor-fetch-input-group" id="form-fetch-competitor" onsubmit="return false;">
-            <svg class="hgi hgi-search" viewBox="0 0 24 24" fill="none"><path d="M17 17L21 21" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M19 11C19 6.58172 15.4183 3 11 3C6.58172 3 3 6.58172 3 11C3 15.4183 6.58172 19 11 19C15.4183 19 19 15.4183 19 11Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></svg>
-            <input type="text" id="input-competitor-handle" class="competitor-fetch-input" placeholder="Add a creator, e.g. @mkbhd" autocomplete="off">
-            <select id="select-competitor-platform" class="competitor-platform-select" aria-label="Select Platform">
-              <option value="youtube">YouTube</option>
-              <option value="instagram">Instagram</option>
-            </select>
-            <button class="btn btn-primary btn-sm" id="btn-fetch-competitor" type="submit">
-              <svg class="hgi hgi-scan" viewBox="0 0 24 24" fill="none"><path d="M6 12H18" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M8 21C7.07069 21 6.60603 21 6.21964 20.9231C4.63288 20.6075 3.39249 19.3671 3.07686 17.7804C3 17.394 3 16.9293 3 16M16 21C16.9293 21 17.394 21 17.7804 20.9231C19.3671 20.6075 20.6075 19.3671 20.9231 17.7804C21 17.394 21 16.9293 21 16M8 3C7.07069 3 6.60603 3 6.21964 3.07686C4.63288 3.39249 3.39249 4.63288 3.07686 6.21964C3 6.60603 3 7.07069 3 8M16 3C16.9293 3 17.394 3 17.7804 3.07686C19.3671 3.39249 20.6075 4.63288 20.9231 6.21964C21 6.60603 21 7.07069 21 8" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></svg>
-              <span>Add</span>
-            </button>
-          </form>
-
-          <!-- Quick presets for popular competitors across niches -->
-          <div class="competitor-presets-row">
-            <span class="preset-label">Quick Presets:</span>
-            <button class="preset-chip" data-handle="komalpandey" data-platform="instagram" type="button">@komalpandey (Women Lifestyle)</button>
-            <button class="preset-chip" data-handle="timdessaint" data-platform="youtube" type="button">@timdessaint (Men Lifestyle)</button>
-            <button class="preset-chip" data-handle="farmley" data-platform="instagram" type="button">@farmley (FMCG Snacks)</button>
-            <button class="preset-chip" data-handle="Fireship" data-platform="youtube" type="button">@Fireship (Tech)</button>
-            <button class="preset-chip" data-handle="MKBHD" data-platform="youtube" type="button">@MKBHD (Gadgets)</button>
-            <button class="preset-chip" data-handle="AlexHormozi" data-platform="youtube" type="button">@AlexHormozi (Business)</button>
-          </div>
-        </div>
-
-        <!-- COMPETITOR CARDS GRID (3-4 Cards Per Row) -->
-        <div class="competitor-cards-grid" id="competitor-cards-container">
-          <!-- Rendered dynamically -->
-        </div>
-      </section>
+            
           </div>
 
           <div class="dash-pane" data-pane="next" hidden>
@@ -400,7 +420,7 @@
         <!-- 12 Creative Angles Selector -->
         <div class="creative-angles-shell">
           <span class="angles-label">Creative Angle:</span>
-          <div class="angles-scroller" id="angles-container" role="tablist" aria-label="Creative Angle Selection">
+          <div class="angles-scroller" id="angles-container" role="group" aria-label="Creative Angle Selection">
             <button class="angle-chip active" data-angle="all">
               <svg class="hgi hgi-zap" viewBox="0 0 24 24" fill="none"><path d="M5.22576 11.3294L12.224 2.34651C12.7713 1.64397 13.7972 2.08124 13.7972 3.01707V9.96994C13.7972 10.5305 14.1995 10.985 14.6958 10.985H18.0996C18.8729 10.985 19.2851 12.0149 18.7742 12.6706L11.776 21.6535C11.2287 22.356 10.2028 21.9188 10.2028 20.9829V14.0301C10.2028 13.4695 9.80048 13.015 9.3042 13.015H5.90035C5.12711 13.015 4.71494 11.9851 5.22576 11.3294Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></svg>
               <span>All Angles</span>
@@ -511,7 +531,7 @@
 
               <!-- NICHE SEARCH MENU TRIGGER -->
               <div class="dropdown-anchor" id="niche-dropdown-anchor">
-                <button class="btn-menu-pill" id="btn-niche-menu" type="button" aria-haspopup="true" aria-expanded="false" aria-label="Open Niche Menu">
+                <button class="btn-menu-pill" id="btn-niche-menu" type="button" aria-haspopup="true" aria-expanded="false">
                   <svg class="hgi hgi-crosshair" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M12 2V5" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M12 19V22" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M22 12L19 11.9993" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M5 12H2" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M12 10V14" stroke="currentColor" stroke-linecap="round" stroke-width="1.5"/><path d="M14 12L10.0156 11.9902" stroke="currentColor" stroke-linecap="round" stroke-width="1.5"/></svg>
                   <span id="niche-menu-label">Niche: All</span>
                   <svg class="hgi hgi-chevron-down chevron-icon" viewBox="0 0 24 24" fill="none"><path d="M18 9.00005C18 9.00005 13.5811 15 12 15C10.4188 15 6 9 6 9" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></svg>
@@ -560,7 +580,7 @@
 
           <!-- Controls aligned in top header -->
           <div class="library-top-controls">
-            <div class="library-view-switcher" role="tablist" aria-label="Library View Mode">
+            <div class="library-view-switcher" role="group" aria-label="Library View Mode">
               <button class="lib-view-btn active" id="btn-lib-kanban" title="Kanban Board View" type="button">
                 <svg class="hgi hgi-kanban" viewBox="0 0 24 24" fill="none"><path d="M3 12C3 15.7497 3 17.6246 3.95491 18.9389C4.26331 19.3634 4.6366 19.7367 5.06107 20.0451C6.3754 21 8.25027 21 12 21C15.7497 21 17.6246 21 18.9389 20.0451C19.3634 19.7367 19.7367 19.3634 20.0451 18.9389C21 17.6246 21 15.7497 21 12C21 8.25027 21 6.3754 20.0451 5.06107C19.7367 4.6366 19.3634 4.26331 18.9389 3.95491C17.6246 3 15.7497 3 12 3C8.25027 3 6.3754 3 5.06107 3.95491C4.6366 4.26331 4.26331 4.6366 3.95491 5.06107C3 6.3754 3 8.25027 3 12Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M12 7V11M17 7V17M7 7V14" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></svg>
                 <span>Kanban</span>
@@ -571,7 +591,7 @@
               </button>
             </div>
 
-            <button class="btn-quick-add-lib" id="btn-quick-add-idea" title="Add Custom Idea to Library" aria-label="Add Idea to Library" type="button">
+            <button class="btn-quick-add-lib" id="btn-quick-add-idea" title="Add your own idea" type="button">
               <svg class="hgi hgi-plus" viewBox="0 0 24 24" fill="none"><path d="M12.001 4.00101V20.001" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M20.001 12.001L4.00098 12.001" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></svg>
               <span>New Idea</span>
             </button>
@@ -580,7 +600,7 @@
 
         <!-- Stage Filter Tabs Row -->
         <div class="library-toolbar-actions">
-          <div class="library-filter-tabs" id="library-stage-filters" role="tablist" aria-label="Filter Ideas by Stage">
+          <div class="library-filter-tabs" id="library-stage-filters" role="group" aria-label="Filter Ideas by Stage">
             <button class="stage-tab active" data-stage="all">All Stages (<span id="lib-count-all">0</span>)</button>
             <button class="stage-tab" data-stage="idea">
               <svg class="hgi hgi-lightbulb" viewBox="0 0 24 24" fill="none"><path d="M8 16.4998C6.7725 15.4011 6 13.7768 6 11.9998C6 8.68605 8.68629 5.99976 12 5.99976C15.3137 5.99976 18 8.68605 18 11.9998C18 13.7768 17.2275 15.4011 16 16.4998" stroke="currentColor" stroke-linecap="round" stroke-width="1.5"/><path d="M12 11.9998V16.4998" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M9.5 18.9998H14.5" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M10.5 21.4998H13.5" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M3.5 11.9998H2.5M5.98438 5.97632L5.23438 5.23022M18.0195 5.97632L18.7695 5.23022M21.5 11.9998H20.5M12 2.49976V3.49976" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></svg>
@@ -610,7 +630,7 @@
         </div>
 
         <!-- 6-STAGE PRODUCTION KANBAN / LIST CONTAINER -->
-        <div class="library-kanban-board" id="library-kanban-board">
+        <div class="library-kanban-board" id="library-kanban-board" tabindex="0" role="region" aria-label="Library board">
           <!-- Injected dynamically -->
         </div>
       </section>
@@ -1320,7 +1340,7 @@
         <div class="form-group">
           <label class="form-label" for="settings-llm-provider">Primary Intelligence Engine</label>
           <select id="settings-llm-provider" class="form-select">
-            <option value="autonomous">Vantage Autonomous Neural Engine (Zero-Config Default)</option>
+            <option value="autonomous">Virality built-in engine (Zero-Config Default)</option>
             <option value="openai">OpenAI (GPT-4o / GPT-4o-mini)</option>
             <option value="deepseek">DeepSeek (DeepSeek-R1 / DeepSeek-V3)</option>
             <option value="gemini">Google Gemini (Gemini 1.5 Pro / Flash)</option>
@@ -1405,7 +1425,7 @@
   <div class="auth-portal-overlay" id="auth-portal-overlay" aria-modal="true" role="dialog" aria-labelledby="auth-portal-title">
     <div class="auth-card">
       <div class="auth-card-header">
-        <h2 class="auth-title" id="auth-portal-title">Sign in to Vantage</h2>
+        <h2 class="auth-title" id="auth-portal-title">Sign in to Virality</h2>
         <p class="auth-subtitle">Find what's going viral in your niche.</p>
       </div>
 
@@ -1457,6 +1477,6 @@
   <div class="toast-container" id="toast-container" aria-live="polite" role="status"></div>
 
   <!-- STANDALONE MASTER JAVASCRIPT BUNDLE -->
-  <script src="app.js?v=20261207-live1"></script>
+  <script src="app.js?v=20261207-lumio4"></script>
 </body>
 </html>

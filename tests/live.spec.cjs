@@ -4,7 +4,11 @@ const { test, expect } = require('@playwright/test');
 const CREATOR = {
   platform: 'youtube', handle: '@mkbhd', name: 'Marques Brownlee', avatar: 'https://yt3.ggpht.com/mkbhd.jpg',
   followers: 19100000, total_posts: 1700, baseline: 2400000, fetched_at: new Date().toISOString(),
-  posts: [], outliers: [{ id: 'v1', url: 'https://www.youtube.com/watch?v=abcdefghijk', title: 'The Worst Product I Have Ever Reviewed', thumbnail: 'https://i.ytimg.com/vi/v1/hq.jpg', views: 27500000, multiplier: 11.5 }]
+  posts: [
+    { id: 'p1', url: 'https://www.youtube.com/watch?v=p1aaaaaaaaa', title: 'Normal video', views: 2200000, multiplier: 0.9, published: '2026-11-20T00:00:00Z' },
+    { id: 'v1', url: 'https://www.youtube.com/watch?v=abcdefghijk', title: 'The Worst Product I Have Ever Reviewed', views: 27500000, multiplier: 11.5, published: '2026-12-01T00:00:00Z' }
+  ],
+  outliers: [{ id: 'v1', url: 'https://www.youtube.com/watch?v=abcdefghijk', title: 'The Worst Product I Have Ever Reviewed', thumbnail: 'https://i.ytimg.com/vi/v1/hq.jpg', views: 27500000, multiplier: 11.5 }]
 };
 const ANALYSIS = {
   hook: { text: 'This is the worst product I have ever reviewed.', type: 'bold claim', why_it_works: 'A strong verdict before any context.' },
@@ -29,6 +33,27 @@ test('a new account starts with an empty competitor list and suggestions', async
   await expect(page.locator('.comp-empty-title')).toHaveText('Build your competitor list');
   await expect(page.locator('.comp-suggest-btn')).not.toHaveCount(0);
   await expect(page.locator('#competitor-stories .story[data-handle]')).toHaveCount(0);
+  // No live data: charts show the marked sample set, never unlabelled numbers.
+  await expect(page.locator('.bento')).toHaveClass(/is-sample/);
+  await expect(page.locator('#chart-breakouts svg').first()).toBeVisible();
+});
+
+test('charts draw from live data: views per post, breakout map, share', async ({ page }) => {
+  await signIn(page);
+  await page.fill('#input-competitor-handle', 'mkbhd');
+  await page.click('#btn-fetch-competitor');
+  for (const id of ['#chart-trend', '#chart-breakouts', '#chart-perf']) {
+    await expect(page.locator(id + ' svg').first()).toBeVisible();
+    await expect(page.locator(id)).not.toHaveClass(/chart-empty/);
+  }
+  await expect(page.locator('#chart-share .share-row')).toHaveCount(1);
+  await expect(page.locator('#chart-share .share-pct')).toHaveText('100%');
+  await expect(page.locator('#activity-list .activity-row')).toHaveCount(2);
+  await expect(page.locator('#perf-creator')).toHaveValue(/mkbhd/);
+  await expect(page.locator('.bento')).not.toHaveClass(/is-sample/);
+  // The scatter has one dot per dated post (2), the bar chart one bar per post (2).
+  const dots = await page.evaluate(() => echarts.getInstanceByDom(document.getElementById('chart-breakouts')).getOption().series[0].data.length);
+  expect(dots).toBe(2);
 });
 
 test('add a creator: real photo, live numbers, their outlier in the feed; then remove', async ({ page }) => {
@@ -38,10 +63,14 @@ test('add a creator: real photo, live numbers, their outlier in the feed; then r
 
   const card = page.locator('.competitor-card').first();
   await expect(card.locator('.post-author')).toHaveText('Marques Brownlee');
-  await expect(card.locator('.post-meta')).toHaveText('19.1M subs · usually 2.4M');
+  await expect(card.locator('.post-meta')).toHaveText('@mkbhd · YouTube');
+  await expect(card.locator('.cd-tile-val')).toHaveText(['19.1M', '2.4M', '11.5×']);
   await expect(card.locator('.outlier-chip')).toHaveText('11.5×');
+  await expect(page.locator('#kpi-tracked')).toHaveText('1');
+  await expect(page.locator('#kpi-best')).toHaveText('11.5×');
+  await expect(page.locator('#kpi-top-post .kpi-hero-title')).toHaveText('The Worst Product I Have Ever Reviewed');
   await expect(card.locator('img.avatar-img')).toHaveAttribute('src', /\/api\/live\/image\?u=https%3A%2F%2Fyt3\.ggpht\.com/);
-  await expect(page.locator('#competitor-stories img.avatar-img')).toHaveCount(1);
+  await expect(page.locator('#competitor-stories .story:not(.story-suggest) img.avatar-img')).toHaveCount(1);
 
   const post = page.locator('#trending-cards-container .trend-card').first();
   await expect(post.locator('.post-text')).toHaveText('The Worst Product I Have Ever Reviewed');

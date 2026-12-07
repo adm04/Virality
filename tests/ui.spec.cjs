@@ -99,7 +99,7 @@ test('one font, one accent colour', async ({ page }) => {
       .map(e => getComputedStyle(e).fontFamily.split(',')[0].replace(/["']/g, '').trim()))]);
   expect(fonts).toEqual(['Manrope']);
   const primary = await page.locator('.btn-generate-ideas').first().evaluate(b => getComputedStyle(b).backgroundColor);
-  expect(primary).toBe('rgb(5, 150, 105)'); // Vantage green #059669
+  expect(primary).toBe('rgb(15, 76, 92)'); // petrol #0f4c5c
 });
 
 test('card contents stay inside their card', async ({ page }) => {
@@ -124,8 +124,12 @@ test('active nav item is readable on both tabs', async ({ page }) => {
     const rgb = c => (c.match(/[\d.]+/g) || []).slice(0, 3).map(Number);
     const lum = c => { const [r, g, b] = rgb(c).map(v => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
     let bgEl = el, bg = getComputedStyle(el).backgroundColor;
-    while (/rgba\(.*, 0\)|transparent/.test(bg) && bgEl.parentElement) { bgEl = bgEl.parentElement; bg = getComputedStyle(bgEl).backgroundColor; }
-    if (/rgba\(.*, 0\.\d+\)/.test(bg)) bg = 'rgb(255,255,255)'; // light tint over white
+    // Glass fills are semi-transparent: the colour that shows through is the first opaque ancestor.
+    while ((/rgba\(/.test(bg) || /transparent/.test(bg)) && bgEl.parentElement) {
+      bgEl = bgEl.parentElement; bg = getComputedStyle(bgEl).backgroundColor;
+      // On desktop the nav bar is see-through and sits on the top of the petrol banner.
+      if (bgEl.classList.contains('sidebar') && /rgba\(0, 0, 0, 0\)|transparent/.test(bg) && innerWidth > 768) { bg = 'rgb(11, 59, 77)'; break; }
+    }
     const label = [...el.querySelectorAll('span')].find(s => s.textContent.trim() && s.checkVisibility()) || el;
     const a = lum(getComputedStyle(label).color), b = lum(bg);
     return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);

@@ -219,6 +219,28 @@ function analyzeVideo(url) {
   return Promise.reject(new LiveError(400, 'Paste a YouTube or Instagram video link.'));
 }
 
+// ---------------- Creator photo, no API key needed for YouTube ----------------
+// YouTube: the og:image of the public channel page. Instagram: only through the Apify scraper (needs APIFY_TOKEN).
+const HANDLE_OK = /^[A-Za-z0-9._-]{1,60}$/;
+function creatorFace(platform, rawHandle) {
+  const handle = cleanHandle(rawHandle);
+  if (!HANDLE_OK.test(handle)) return Promise.reject(new LiveError(400, 'Bad handle.'));
+  return cached(`face:${platform}:${handle.toLowerCase()}`, 24 * 3600e3, async () => {
+    if (platform === 'youtube') {
+      const r = await fetch(`https://www.youtube.com/@${encodeURIComponent(handle)}`, { headers: { 'Accept-Language': 'en' } });
+      if (!r.ok) throw new LiveError(404, 'Channel not found.');
+      const m = (await r.text()).match(/<meta property="og:image" content="([^"]+)"/);
+      if (!m) throw new LiveError(404, 'No channel photo.');
+      return m[1].replace(/=s\d+-/,'=s176-');
+    }
+    if (platform === 'instagram' && keys().apify) {
+      const d = await getCreator('instagram', handle);
+      if (d.avatar) return d.avatar;
+    }
+    throw new LiveError(404, 'No photo available.');
+  });
+}
+
 // ---------------- Image proxy ----------------
 function proxyImage(res, raw) {
   let u;
@@ -262,6 +284,9 @@ async function handleLive(req, res, action, currentUser) {
       return send(res, 200, { youtube: !!k.youtube, instagram: !!k.apify, analysis: !!k.gemini });
     }
     if (action === 'image' && req.method === 'GET') return proxyImage(res, url.searchParams.get('u'));
+    if (action === 'face' && req.method === 'GET') {
+      return proxyImage(res, await creatorFace(url.searchParams.get('platform'), url.searchParams.get('handle')));
+    }
     if (!currentUser) return send(res, 401, { error: 'Sign in required' });
     if (action === 'creator' && req.method === 'GET') {
       return send(res, 200, await getCreator(url.searchParams.get('platform'), url.searchParams.get('handle')));

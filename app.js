@@ -782,9 +782,9 @@
   // and every number on a card comes from the platform, refreshed every 15 minutes.
   const LIVE_REFRESH_MS = 15 * 60 * 1000;
   const SUGGESTED_CREATORS = [
-    { handle: 'mkbhd', platform: 'youtube' }, { handle: 'Fireship', platform: 'youtube' },
-    { handle: 'AlexHormozi', platform: 'youtube' }, { handle: 'farmley', platform: 'instagram' },
-    { handle: 'komalpandey', platform: 'instagram' }
+    { handle: 'mkbhd', platform: 'youtube' }, { handle: 'MrBeast', platform: 'youtube' }, { handle: 'Fireship', platform: 'youtube' },
+    { handle: 'AlexHormozi', platform: 'youtube' }, { handle: 'aliabdaal', platform: 'youtube' }, { handle: 'veritasium', platform: 'youtube' },
+    { handle: 'farmley', platform: 'instagram' }, { handle: 'komalpandey', platform: 'instagram' }, { handle: 'garyvee', platform: 'instagram' }
   ];
   const compact = n => (n || n === 0) ? Intl.NumberFormat('en', { notation: 'compact', maximumFractionDigits: 1 }).format(n) : '–';
 
@@ -809,6 +809,8 @@
       id: `${d.platform}:${d.handle.toLowerCase()}`,
       name: d.name, handle: d.handle, platform: d.platform, avatar: d.avatar,
       followers: `${compact(d.followers)} ${d.platform === 'youtube' ? 'subs' : 'followers'}`,
+      followersCount: d.followers,
+      recent: (d.posts || []).slice(0, 30).map(p => ({ id: p.id, title: p.title || '(no caption)', url: p.url, views: p.views, m: p.multiplier, t: p.published })),
       baselineViews: compact(d.baseline),
       avatarText: (d.name || d.handle).replace('@', '').slice(0, 2).toUpperCase(),
       live: true, fetchedAt: Date.now(), error: '',
@@ -833,7 +835,7 @@
       views: compact(p.views), baseline: c.baselineViews,
       outlierMultiplier: `${p.multiplier}×`, outlierScore: Math.min(99, Math.round(50 + p.multiplier * 5)),
       growth: `+${Math.round((p.multiplier - 1) * 100)}%`,
-      signals: {}, whyTrending: [], tags: []
+      published: p.published || p.t, signals: {}, whyTrending: [], tags: []
     })));
   }
 
@@ -872,6 +874,7 @@
     liveTimer = true;
     await Live.loadStatus();
     refreshAllCompetitors();
+    loadSuggestedFaces();
     liveTimer = setInterval(() => refreshAllCompetitors(), LIVE_REFRESH_MS);
   }
 
@@ -930,6 +933,224 @@
     }
   }
 
+  // ================= CHARTS (Apache ECharts, vendored, loaded on first use) =================
+  // Every chart is drawn from live creator data only. No live data, no chart: an empty state says why.
+  const PETROL = { 900: '#06283a', 800: '#0b3b4d', 700: '#0f4c5c', 600: '#1a6478', 500: '#2b7a8f', 400: '#5c9aab', 300: '#8fb8c4', 200: '#c5dbe1', 100: '#e3eef1' };
+  const SERIES = [PETROL[700], PETROL[400], PETROL[900], PETROL[300], PETROL[500], PETROL[200]];
+  const Charts = {
+    lib: null,
+    load() {
+      if (this.lib) return this.lib;
+      this.lib = window.echarts ? Promise.resolve(window.echarts) : new Promise((resolve, reject) => {
+        const s = document.createElement('script');
+        s.src = 'vendor/echarts.min.js';
+        s.onload = () => resolve(window.echarts);
+        s.onerror = () => { this.lib = null; reject(new Error('Charts failed to load')); };
+        document.head.appendChild(s);
+      });
+      return this.lib;
+    },
+    async draw(el, option) {
+      if (!el) return null;
+      try {
+        const ec = await this.load();
+        let chart = ec.getInstanceByDom(el);
+        if (!chart) { el.classList.remove('chart-empty'); el.innerHTML = ''; chart = ec.init(el, null, { renderer: 'svg' }); }
+        chart.setOption({ textStyle: { fontFamily: 'Manrope, sans-serif' }, animationDuration: 700, animationEasing: 'cubicOut', ...option }, true);
+        return chart;
+      } catch (e) {
+        this.empty(el, 'Charts could not load.');
+        return null;
+      }
+    },
+    empty(el, text) {
+      if (!el) return;
+      if (window.echarts) window.echarts.getInstanceByDom(el)?.dispose();
+      el.classList.add('chart-empty');
+      el.innerHTML = `<p>${escapeHtml(text)}</p>`;
+    }
+  };
+  window.addEventListener('resize', () => {
+    if (!window.echarts) return;
+    document.querySelectorAll('.chart').forEach(el => window.echarts.getInstanceByDom(el)?.resize());
+  });
+
+  const tooltipBase = {
+    backgroundColor: PETROL[900], borderWidth: 0, padding: [6, 10], extraCssText: 'border-radius:10px;box-shadow:0 8px 24px rgba(6,40,58,.25);',
+    textStyle: { color: '#fff', fontSize: 12 }
+  };
+  const axisLabel = { color: '#6b7b80', fontSize: 10 };
+  const fmtDate = t => t ? new Date(t).toLocaleDateString('en', { day: 'numeric', month: 'short' }) : '';
+  let perfCompId = null;
+
+  // Sample creators, only used to show what the charts look like before any live data exists.
+  // Every card is marked "Sample" while these are on screen (see .bento.is-sample in style.css).
+  const SAMPLE_COMPS = (() => {
+    const day = 864e5, now = Date.parse('2026-12-07T12:00:00Z');
+    const mk = (id, name, baseline, views) => ({
+      id: 'sample:' + id, name, handle: '@' + id, platform: 'youtube', live: true, sample: true, avatarText: name.slice(0, 2).toUpperCase(), baseline,
+      recent: views.map((v, i) => ({ id: id + i, title: `${name} sample post ${i + 1}`, url: '', views: v, m: +(v / baseline).toFixed(1), t: new Date(now - (views.length - i) * day * 1.2).toISOString() })).reverse()
+    });
+    const list = [
+      mk('creator_a', 'Creator A', 120000, [95e3, 130e3, 110e3, 480e3, 140e3, 90e3, 160e3, 1.1e6, 125e3, 105e3]),
+      mk('creator_b', 'Creator B', 40000, [38e3, 52e3, 30e3, 41e3, 190e3, 45e3, 36e3, 60e3, 44e3, 230e3]),
+      mk('creator_c', 'Creator C', 600000, [520e3, 640e3, 2.1e6, 580e3, 700e3, 450e3, 610e3, 690e3, 1.5e6, 560e3])
+    ];
+    list.forEach(c => { c.outliers = c.recent.filter(p => p.m >= 2).map(p => ({ ...p, multiplier: p.m })); });
+    return list;
+  })();
+
+  function liveComps() { return getTrackedCompetitors().filter(c => c.live && (c.recent || []).length); }
+  // Charts use live creators; with none yet, the marked sample set.
+  function chartComps() { const live = liveComps(); return live.length ? live : SAMPLE_COMPS; }
+
+  function renderOverviewCharts() {
+    const comps = chartComps();
+    document.querySelector('.bento')?.classList.toggle('is-sample', comps === SAMPLE_COMPS);
+    const ids = ['chart-trend', 'chart-breakouts', 'chart-perf'];
+    if (!comps.length) {
+      Charts.empty(document.getElementById('chart-trend'), 'No live data yet.');
+      Charts.empty(document.getElementById('chart-breakouts'), 'Add creators to map their breakout posts.');
+      Charts.empty(document.getElementById('chart-perf'), 'Pick a creator once you have added one.');
+      const share = document.getElementById('chart-share');
+      if (share) share.innerHTML = '<p class="card-empty">Nothing to compare yet.</p>';
+      const act = document.getElementById('activity-list');
+      if (act) act.innerHTML = '<p class="card-empty">Posts from your creators show up here.</p>';
+      const sel = document.getElementById('perf-creator');
+      if (sel) { sel.innerHTML = ''; sel.disabled = true; }
+      const bv = document.getElementById('kpi-best-views'); if (bv) bv.textContent = '–';
+      return;
+    }
+    renderTrendSpark(comps);
+    renderBreakoutMap(comps);
+    renderShareList(comps);
+    renderActivity(comps);
+    renderPerfSelect(comps);
+    renderPerfChart();
+  }
+
+  // Sparkline: best multiple per day across all creators.
+  function renderTrendSpark(comps) {
+    const byDay = new Map();
+    comps.forEach(c => c.recent.forEach(p => {
+      if (!p.t || !p.m) return;
+      const d = p.t.slice(0, 10);
+      byDay.set(d, Math.max(byDay.get(d) || 0, p.m));
+    }));
+    const pts = [...byDay.entries()].sort((a, b) => a[0].localeCompare(b[0])).slice(-14);
+    const el = document.getElementById('chart-trend');
+    if (pts.length < 2) return Charts.empty(el, 'Needs posts on two or more days.');
+    Charts.draw(el, {
+      grid: { left: 0, right: 10, top: 10, bottom: 0 },
+      tooltip: { ...tooltipBase, trigger: 'axis', formatter: ps => `${fmtDate(pts[ps[0].dataIndex][0])}: best ${ps[0].value}×` },
+      xAxis: { type: 'category', data: pts.map(p => p[0]), show: false, boundaryGap: false },
+      yAxis: { type: 'value', show: false, min: 0 },
+      series: [{
+        type: 'line', smooth: 0.5, data: pts.map(p => p[1]), symbol: 'none',
+        lineStyle: { width: 3, color: PETROL[700], shadowColor: 'rgba(15,76,92,.35)', shadowBlur: 8, shadowOffsetY: 4 },
+        areaStyle: { color: { type: 'linear', x: 0, y: 0, x2: 0, y2: 1, colorStops: [{ offset: 0, color: 'rgba(43,122,143,.28)' }, { offset: 1, color: 'rgba(43,122,143,0)' }] } },
+        markPoint: { symbol: 'circle', symbolSize: 12, itemStyle: { color: PETROL[700], borderColor: '#fff', borderWidth: 3, shadowColor: 'rgba(15,76,92,.5)', shadowBlur: 10 },
+          label: { show: false }, data: [{ coord: [pts.length - 1, pts[pts.length - 1][1]] }] }
+      }]
+    });
+  }
+
+  // Breakout map: each dot a post; dots above 2× are dark petrol, the rest fade out.
+  function renderBreakoutMap(comps) {
+    const all = comps.flatMap(c => c.recent.filter(p => p.t && p.m).map(p => ({ ...p, who: c.name })));
+    const best = all.reduce((a, b) => (!a || b.m > a.m ? b : a), null);
+    const bv = document.getElementById('kpi-best-views');
+    if (bv) bv.textContent = best ? `${compact(best.views)} views` : '–';
+    const el = document.getElementById('chart-breakouts');
+    Charts.draw(el, {
+      grid: { left: 4, right: 8, top: 12, bottom: 4, containLabel: true },
+      tooltip: { ...tooltipBase, trigger: 'item', formatter: p => `<b>${escapeHtml(p.data.who)}</b><br>${escapeHtml(String(p.data.title).slice(0, 60))}<br>${compact(p.data.views)} views · ${p.data.value[1]}× usual` },
+      xAxis: { type: 'time', axisLine: { show: false }, axisTick: { show: false }, axisLabel, splitLine: { show: false } },
+      yAxis: { type: 'log', logBase: 2, min: 0.25, axisLabel: { ...axisLabel, formatter: v => `${v}×` }, splitLine: { lineStyle: { color: 'rgba(15,76,92,.08)', type: [3, 4] } } },
+      series: [{
+        type: 'scatter', symbolSize: 11,
+        data: all.map(p => ({ value: [Date.parse(p.t), p.m], who: p.who, title: p.title, views: p.views, url: p.url,
+          itemStyle: { color: p.m >= 2 ? PETROL[800] : p.m >= 1 ? PETROL[400] : PETROL[200], opacity: p.m >= 1 ? 1 : 0.8 } })),
+        emphasis: { scale: 1.5 },
+        markLine: { symbol: 'none', silent: true, data: [{ yAxis: 2 }], lineStyle: { color: PETROL[600], type: [4, 4] }, label: { formatter: 'breakout', color: PETROL[600], fontSize: 10, position: 'insideEndTop' } }
+      }]
+    }).then(chart => {
+      if (chart && !el.dataset.clickBound) { el.dataset.clickBound = '1'; chart.on('click', p => p.data && p.data.url && openAnalyzeModal(p.data.url)); }
+    });
+  }
+
+  // Segmented bars, one row per creator.
+  function renderShareList(comps) {
+    const box = document.getElementById('chart-share');
+    if (!box) return;
+    const rows = comps.map(c => ({ c, v: (c.outliers || []).reduce((n, p) => n + (p.views || 0), 0) })).filter(r => r.v > 0).sort((a, b) => b.v - a.v);
+    const total = rows.reduce((n, r) => n + r.v, 0);
+    if (!rows.length) { box.innerHTML = '<p class="card-empty">No breakout posts yet.</p>'; return; }
+    box.innerHTML = rows.slice(0, 5).map(({ c, v }) => {
+      const pct = Math.round(v / total * 100);
+      const on = Math.max(1, Math.round(pct / 100 * 14));
+      return `
+        <button class="share-row" data-comp-id="${escapeHtml(c.id)}" type="button">
+          <span class="share-id"><span class="share-name">${escapeHtml(c.name)}</span><span class="share-meta">${(c.outliers || []).length} breakouts · ${compact(v)} views</span></span>
+          <span class="seg" aria-hidden="true">${Array.from({ length: 14 }, (_, i) => `<i class="${i < on ? 'on' : ''}"></i>`).join('')}</span>
+          <span class="share-pct">${pct}%</span>
+        </button>`;
+    }).join('');
+    box.querySelectorAll('.share-row').forEach(b => b.addEventListener('click', () => {
+      perfCompId = b.dataset.compId; selectedCompId = b.dataset.compId;
+      renderPerfSelect(chartComps()); renderPerfChart(); renderCompetitorSection();
+    }));
+  }
+
+  // Latest posts from your creators, newest first.
+  function renderActivity(comps) {
+    const box = document.getElementById('activity-list');
+    if (!box) return;
+    const posts = comps.flatMap(c => c.recent.map(p => ({ ...p, c }))).filter(p => p.t).sort((a, b) => b.t.localeCompare(a.t)).slice(0, 5);
+    box.innerHTML = posts.map(p => `
+      <button class="activity-row" data-url="${escapeHtml(p.url)}" type="button">
+        ${avatarHtml(p.c, 'activity-avatar')}
+        <span class="activity-id"><span class="activity-title">${escapeHtml(p.title)}</span><span class="activity-meta">${escapeHtml(p.c.name)} · ${fmtDate(p.t)}</span></span>
+        <span class="activity-val${p.m >= 2 ? ' hot' : ''}">${p.m ? `${p.m}×` : compact(p.views)}</span>
+      </button>`).join('') || '<p class="card-empty">No dated posts yet.</p>';
+    box.querySelectorAll('.activity-row').forEach(b => b.addEventListener('click', () => b.dataset.url && openAnalyzeModal(b.dataset.url)));
+  }
+
+  function renderPerfSelect(comps) {
+    const sel = document.getElementById('perf-creator');
+    if (!sel) return;
+    if (!comps.some(c => c.id === perfCompId)) perfCompId = (comps.find(c => c.id === selectedCompId) || comps[0]).id;
+    sel.disabled = false;
+    sel.innerHTML = comps.map(c => `<option value="${escapeHtml(c.id)}"${c.id === perfCompId ? ' selected' : ''}>${escapeHtml(c.name)}</option>`).join('');
+    sel.onchange = () => { perfCompId = sel.value; renderPerfChart(); };
+  }
+
+  // Views per post; breakout bars are dark and hatched, the rest pale. Dashed line = usual views.
+  function renderPerfChart() {
+    const comp = chartComps().find(c => c.id === perfCompId);
+    const el = document.getElementById('chart-perf');
+    if (!comp) return;
+    const posts = comp.recent.filter(p => p.views > 0).slice(0, 10).reverse();
+    if (!posts.length) return Charts.empty(el, 'No recent posts with view counts.');
+    Charts.draw(el, {
+      grid: { left: 4, right: 8, top: 16, bottom: 4, containLabel: true },
+      tooltip: { ...tooltipBase, trigger: 'axis', axisPointer: { type: 'none' },
+        formatter: ps => { const p = posts[ps[0].dataIndex]; return `${escapeHtml(p.title.slice(0, 50))}<br><b>${compact(p.views)}</b> views · ${p.m || '–'}× usual`; } },
+      xAxis: { type: 'category', data: posts.map(p => fmtDate(p.t)), axisLine: { show: false }, axisTick: { show: false }, axisLabel: { ...axisLabel, hideOverlap: true } },
+      yAxis: { type: 'value', splitNumber: 4, axisLabel: { ...axisLabel, formatter: v => compact(v) }, splitLine: { lineStyle: { color: 'rgba(15,76,92,.08)' } } },
+      series: [{
+        type: 'bar', barWidth: '62%',
+        data: posts.map(p => ({
+          value: p.views,
+          itemStyle: p.m >= 2
+            ? { color: PETROL[700], borderRadius: 12, decal: { symbol: 'rect', symbolSize: 1, dashArrayX: [1, 0], dashArrayY: [2, 5], rotation: -Math.PI / 4, color: 'rgba(255,255,255,0.35)' } }
+            : { color: p.m >= 1 ? PETROL[200] : '#e6ecee', borderRadius: 12 }
+        })),
+        markLine: { symbol: 'none', silent: true, data: [{ yAxis: comp.baseline || 0 }], lineStyle: { color: PETROL[600], type: [4, 4] }, label: { formatter: 'usual', color: PETROL[600], fontSize: 10, position: 'insideEndTop' } }
+      }]
+    });
+  }
+
   // --- Dashboard tabs: "Spy your competitors" / "Next video you should make" ---
   function showDashPane(name) {
     document.querySelectorAll('.dash-tab').forEach(t => {
@@ -938,6 +1159,8 @@
       t.setAttribute('aria-selected', String(on));
     });
     document.querySelectorAll('.dash-pane').forEach(p => { p.hidden = p.dataset.pane !== name; });
+    const title = document.getElementById('page-title');
+    if (title) title.textContent = name === 'next' ? 'Next video' : 'Competitors';
   }
 
   function revealSection(id) {
@@ -953,15 +1176,25 @@
     const row = document.getElementById('competitor-stories');
     if (!row) return;
     const comps = getTrackedCompetitors();
+    const tracked = new Set(comps.map(c => c.handle.replace('@', '').toLowerCase()));
+    const suggestions = SUGGESTED_CREATORS.filter(s => !tracked.has(s.handle.toLowerCase())).slice(0, Math.max(0, 10 - comps.length));
     row.innerHTML = `
-      <button class="story story-add" id="story-add" type="button">
+      <button class="story story-add" id="story-add" type="button" aria-label="Add a creator">
         <span class="story-ring"><span class="story-avatar">+</span></span>
         <span class="story-name">Add</span>
       </button>` + comps.map(c => `
       <button class="story" data-handle="${escapeHtml(c.handle)}" data-platform="${escapeHtml(c.platform)}" type="button" title="${escapeHtml(c.name || c.handle)}">
         <span class="story-ring ${c.platform === 'youtube' ? 'yt' : 'ig'}">${avatarHtml(c, 'story-avatar')}</span>
         <span class="story-name">${escapeHtml(c.name || c.handle)}</span>
-      </button>`).join('');
+      </button>`).join('') + suggestions.map(s => {
+        const face = suggestedFaces[`${s.platform}:${s.handle.toLowerCase()}`] || {};
+        const c = { handle: '@' + s.handle, platform: s.platform, avatar: face.avatar || '', avatarText: s.handle.slice(0, 2).toUpperCase() };
+        return `
+      <button class="story story-suggest" data-suggest="${escapeHtml(s.handle)}" data-platform="${s.platform}" type="button">
+        <span class="story-ring">${avatarHtml(c, 'story-avatar')}<span class="story-plus" aria-hidden="true">+</span></span>
+        <span class="story-name"><span class="sr-only">Add </span>${escapeHtml(face.name || '@' + s.handle)}</span>
+      </button>`;
+      }).join('');
     document.getElementById('story-add')?.addEventListener('click', () => {
       revealSection('section-competitors');
       document.getElementById('input-competitor-handle')?.focus();
@@ -973,7 +1206,26 @@
       openChannelInspector();
       runChannelScan(handle, b.dataset.platform);
     }));
+    row.querySelectorAll('.story[data-suggest]').forEach(b => b.addEventListener('click', () => handleFetchCompetitor(b.dataset.suggest, b.dataset.platform)));
     renderProfileCard();
+  }
+
+  // Real faces for suggested creators: fetched once through the live API, kept for a day.
+  const FACES_KEY = 'vantage_suggested_faces_v1';
+  let suggestedFaces = (() => { try { const f = JSON.parse(localStorage.getItem(FACES_KEY) || '{}'); return Date.now() - (f._at || 0) < 864e5 ? f : {}; } catch (e) { return {}; } })();
+  async function loadSuggestedFaces() {
+    const todo = SUGGESTED_CREATORS.filter(s => !suggestedFaces[`${s.platform}:${s.handle.toLowerCase()}`] && Live.status[s.platform]);
+    for (const s of todo) {
+      try {
+        const d = await Live.creator(s.platform, s.handle);
+        suggestedFaces[`${s.platform}:${s.handle.toLowerCase()}`] = { avatar: d.avatar, name: d.name };
+      } catch (e) { /* keep initials */ }
+    }
+    if (todo.length) {
+      suggestedFaces._at = suggestedFaces._at || Date.now();
+      try { localStorage.setItem(FACES_KEY, JSON.stringify(suggestedFaces)); } catch (e) {}
+      renderCompetitorStories();
+    }
   }
 
   // --- Profile card (left column) ---
@@ -1098,7 +1350,6 @@
         const t = VantageTrendsData.SEED_TRENDS.find(x => x.id === btn.getAttribute('data-id'));
         if (t) {
           selectedTrendForIdeas = t;
-          showToast(`Analyzing algorithmic signals & generating 12 angles for "${t.topic}"...`);
           await renderIdeasSection();
           revealSection('section-ideas');
         }
@@ -1517,7 +1768,7 @@
     }
 
     grid.innerHTML = results.map(t => `
-      <article class="idea-card span-1" data-id="${t.id}" role="button" tabindex="0">
+      <article class="idea-card span-1" data-id="${t.id}">
         <div class="card-top">
           <div class="platform-pill ${t.platform}"><span>${escapeHtml(t.platformName)}</span></div>
           <div class="score-badge tier-viral">
@@ -1610,7 +1861,8 @@
     if (allCountEl) allCountEl.textContent = savedLibrary.length;
     renderProfileCard();
     const sidebarLibCount = document.getElementById('sidebar-lib-count');
-    if (sidebarLibCount) sidebarLibCount.textContent = savedLibrary.length;
+    if (sidebarLibCount) { sidebarLibCount.textContent = savedLibrary.length; sidebarLibCount.hidden = savedLibrary.length === 0; }
+    // (badge hidden when the library is empty)
 
     const stages = [
       { id: 'idea', name: 'Ideas' },
@@ -1747,7 +1999,6 @@
           target.stageName = e.target.value.charAt(0).toUpperCase() + e.target.value.slice(1);
           VantageAPI.saveLibrary(savedLibrary);
           renderLibrarySection();
-          showToast(`Moved idea to ${target.stageName} stage!`);
         }
       });
     });
@@ -2119,14 +2370,71 @@
     renderTrendingSection();
   }
 
-  const avatarHtml = (c, cls = 'post-avatar') => c.avatar
-    ? `<img class="${cls} avatar-img" src="${escapeHtml(Live.img(c.avatar))}" alt="" loading="lazy" onerror="this.classList.add('avatar-broken')">`
-    : `<span class="${cls}">${escapeHtml(c.avatarText || c.handle.replace('@', '').slice(0, 2).toUpperCase())}</span>`;
+  // Real photo when we have one; YouTube faces load even without API keys; initials if all else fails.
+  const avatarSrc = c => {
+    if (c.avatar) return Live.img(c.avatar);
+    const h = String(c.handle || '').replace('@', '');
+    if (h && (c.platform === 'youtube' || (c.platform === 'instagram' && Live.status.instagram))) {
+      return `${VantageConfig.API_BASE}/live/face?platform=${c.platform}&handle=${encodeURIComponent(h)}`;
+    }
+    return '';
+  };
+  const avatarHtml = (c, cls = 'post-avatar') => {
+    const initials = escapeHtml(c.avatarText || String(c.handle || '').replace('@', '').slice(0, 2).toUpperCase());
+    const src = avatarSrc(c);
+    return src
+      ? `<img class="${cls} avatar-img" src="${escapeHtml(src)}" alt="" loading="lazy" onerror="this.outerHTML='<span class=&quot;${cls}&quot;>${initials}</span>'">`
+      : `<span class="${cls}">${initials}</span>`;
+  };
+
+  // Competitors: dark list-and-detail panel. Pick a creator on the left, see their breakouts on the right.
+  let selectedCompId = null;
+
+  function bestOutlier() {
+    let best = null;
+    getTrackedCompetitors().filter(c => c.live).forEach(c => (c.outliers || []).forEach(p => {
+      if (!best || p.multiplier > best.post.multiplier) best = { comp: c, post: p };
+    }));
+    return best;
+  }
+
+  function renderKpis() {
+    const list = getTrackedCompetitors();
+    const live = list.filter(c => c.live);
+    const best = bestOutlier();
+    const set = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+    set('kpi-tracked', list.length);
+    set('kpi-breakouts', live.reduce((n, c) => n + (c.outliers || []).length, 0));
+    set('kpi-best', best ? `${best.post.multiplier}×` : '–');
+    renderOverviewCharts();
+
+    const hero = document.getElementById('kpi-top-post');
+    if (!hero) return;
+    if (!best) {
+      hero.innerHTML = `
+        <p class="insight-kicker">Top post right now</p>
+        <h2 class="insight-title">Add creators to see who is breaking out.</h2>
+        <button class="btn btn-light kpi-hero-btn" id="kpi-add-creator" type="button"><span>Add a creator</span></button>`;
+      hero.querySelector('#kpi-add-creator').addEventListener('click', () => {
+        revealSection('section-competitors');
+        document.getElementById('input-competitor-handle')?.focus();
+      });
+      return;
+    }
+    hero.innerHTML = `
+      <p class="insight-kicker">Top post right now</p>
+      <h2 class="insight-title">${escapeHtml(best.comp.name)} is breaking out.</h2>
+      <p class="insight-body kpi-hero-title">${escapeHtml(best.post.title)}</p>
+      <p class="insight-body">${compact(best.post.views)} views, ${best.post.multiplier}× their usual.</p>
+      <button class="btn btn-light kpi-hero-btn" data-url="${escapeHtml(best.post.url)}" type="button"><span>View analysis</span></button>`;
+    hero.querySelector('.kpi-hero-btn').addEventListener('click', e => openAnalyzeModal(e.currentTarget.dataset.url));
+  }
 
   function renderCompetitorSection() {
     const container = document.getElementById('competitor-cards-container');
     if (!container) return;
     renderCompetitorStories();
+    renderKpis();
 
     const competitors = getTrackedCompetitors();
     const filtered = competitors.filter(c => activeCompetitorPlatform === 'all' || c.platform === activeCompetitorPlatform);
@@ -2148,37 +2456,60 @@
       return;
     }
 
-    container.innerHTML = filtered.map(comp => {
-      const o = comp.topOutlier || {};
-      const body = comp.live
-        ? `<div class="comp-top-post">
-             ${o.multiplier ? `<span class="outlier-chip">${escapeHtml(o.multiplier)}</span>` : ''}
-             <p class="post-text">${escapeHtml(o.title || '')}</p>
-             ${o.views ? `<p class="post-stats"><strong>${escapeHtml(o.views)}</strong> views</p>` : ''}
-           </div>`
-        : `<p class="comp-pending">${escapeHtml(comp.error || 'Loading live data…')}</p>`;
-      return `
-      <div class="competitor-card" data-comp-id="${escapeHtml(comp.id)}">
-        <div>
-          <div class="comp-card-header">
-            ${avatarHtml(comp)}
+    const comp = filtered.find(c => c.id === selectedCompId) || filtered[0];
+    selectedCompId = comp.id;
+    const posts = (comp.outliers || []).slice(0, 3);
+
+    const rows = filtered.map(c => `
+      <button class="creator-row${c.id === comp.id ? ' selected' : ''}" data-comp-id="${escapeHtml(c.id)}" aria-pressed="${c.id === comp.id}" type="button">
+        ${avatarHtml(c, 'row-avatar')}
+        <span class="row-id">
+          <span class="row-name">${escapeHtml(c.name || c.handle)}</span>
+          <span class="row-meta">${c.live ? escapeHtml(c.followers) : escapeHtml(c.error ? 'Not loaded' : 'Loading…')}</span>
+        </span>
+        ${c.live && c.topOutlier && c.topOutlier.multiplier ? `<span class="row-chip">${escapeHtml(c.topOutlier.multiplier)}</span>` : ''}
+      </button>`).join('');
+
+    const detailBody = !comp.live
+      ? `<p class="comp-pending">${escapeHtml(comp.error || 'Loading live data…')}</p>
+         <div class="comp-card-footer"><button class="btn btn-secondary btn-sm btn-comp-retry" data-comp-id="${escapeHtml(comp.id)}" type="button"><span>Retry</span></button></div>`
+      : `<div class="cd-tiles">
+           <div class="cd-tile"><span class="cd-tile-label">Followers</span><strong class="cd-tile-val">${escapeHtml(compact(comp.followersCount))}</strong></div>
+           <div class="cd-tile"><span class="cd-tile-label">Usual views</span><strong class="cd-tile-val">${escapeHtml(comp.baselineViews)}</strong></div>
+           <div class="cd-tile cd-tile-hot"><span class="cd-tile-label">Best outlier</span><strong class="cd-tile-val">${escapeHtml(comp.topOutlier?.multiplier || '–')}</strong></div>
+         </div>
+         ${posts.length ? `<div class="cd-posts">${posts.map(p => `
+           <div class="cd-post">
+             ${p.thumbnail ? `<img class="cd-thumb" src="${escapeHtml(Live.img(p.thumbnail))}" alt="" loading="lazy" onerror="this.classList.add('avatar-broken')">` : '<span class="cd-thumb"></span>'}
+             <div class="cd-post-body">
+               <p class="post-text">${escapeHtml(p.title)}</p>
+               <p class="post-stats"><span class="outlier-chip">${escapeHtml(p.multiplier + '×')}</span><strong>${compact(p.views)}</strong> views</p>
+             </div>
+             <div class="cd-post-actions">
+               <button class="btn btn-secondary btn-sm btn-comp-analyze" data-url="${escapeHtml(p.url)}" type="button"><span>Analyse</span></button>
+               <button class="btn btn-primary btn-sm btn-comp-reverse-hook" data-title="${escapeHtml(p.title)}" type="button"><span>Make my version</span></button>
+             </div>
+           </div>`).join('')}</div>`
+         : '<p class="comp-pending">No breakout post in the latest uploads.</p>'}`;
+
+    container.innerHTML = `
+      <div class="creator-panel">
+        <div class="creator-list" role="group" aria-label="Your competitors">${rows}</div>
+        <div class="creator-detail competitor-card" data-comp-id="${escapeHtml(comp.id)}">
+          <div class="cd-head">
+            ${avatarHtml(comp, 'cd-avatar')}
             <div class="post-id">
               <div class="post-author">${escapeHtml(comp.name || comp.handle)}</div>
-              <div class="post-meta">${comp.live ? `${escapeHtml(comp.followers)} · usually ${escapeHtml(comp.baselineViews)}` : escapeHtml(comp.handle)}</div>
+              <div class="post-meta">${escapeHtml(comp.handle)} · ${comp.platform === 'youtube' ? 'YouTube' : 'Instagram'}</div>
             </div>
             <button class="comp-remove" data-comp-id="${escapeHtml(comp.id)}" type="button" title="Remove" aria-label="Remove ${escapeHtml(comp.handle)}">×</button>
           </div>
-          ${body}
-        </div>
-        <div class="comp-card-footer">
-          ${comp.live && o.url ? `<button class="btn btn-secondary btn-sm btn-comp-analyze" data-url="${escapeHtml(o.url)}" type="button"><span>Analyse</span></button>` : ''}
-          ${comp.live && o.title && o.url ? `<button class="btn btn-primary btn-sm btn-comp-reverse-hook" data-comp-id="${escapeHtml(comp.id)}" type="button"><span>Make my version</span></button>` : ''}
-          ${!comp.live ? `<button class="btn btn-secondary btn-sm btn-comp-retry" data-comp-id="${escapeHtml(comp.id)}" type="button"><span>Retry</span></button>` : ''}
+          ${detailBody}
         </div>
       </div>`;
-    }).join('');
 
-    container.querySelectorAll('.comp-remove').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); removeCompetitor(b.dataset.compId); }));
+    container.querySelectorAll('.creator-row').forEach(b => b.addEventListener('click', () => { selectedCompId = perfCompId = b.dataset.compId; renderCompetitorSection(); }));
+    container.querySelectorAll('.comp-remove').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); selectedCompId = null; removeCompetitor(b.dataset.compId); }));
     container.querySelectorAll('.btn-comp-analyze').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); openAnalyzeModal(b.dataset.url); }));
     container.querySelectorAll('.btn-comp-retry').forEach(b => b.addEventListener('click', async e => {
       e.stopPropagation();
@@ -2187,11 +2518,9 @@
     }));
     container.querySelectorAll('.btn-comp-reverse-hook').forEach(btn => btn.addEventListener('click', e => {
       e.stopPropagation();
-      const comp = getTrackedCompetitors().find(c => c.id === btn.dataset.compId);
-      if (!comp) return;
       openScriptStudio();
       const topicInput = document.getElementById('script-topic-input');
-      if (topicInput) topicInput.value = `My take on ${comp.name}: ${comp.topOutlier.title}`;
+      if (topicInput) topicInput.value = `My take on ${comp.name}: ${btn.dataset.title}`;
     }));
   }
 
@@ -2458,7 +2787,6 @@
         updateCreatorPersonaChips();
         updateLiveClockAndGreeting();
         closeAuthScreen();
-        showToast(`Welcome, ${currentUser.name}.`);
       }
     } catch (err) {
       showAuthAlert(err.message || 'Wrong email or password.');
@@ -2677,7 +3005,6 @@
     renderTrendingSection();
     renderIdeasSection();
     renderCompetitorSection();
-    showToast(`Vantage OS calibrated to your ${creatorProfile.niches.join(' & ')} content!`);
   }
 
   // ================= 7. DATA HELPERS =================
@@ -2881,7 +3208,6 @@
     });
 
     document.getElementById('btn-sync-trends')?.addEventListener('click', () => {
-      showToast('Synchronizing live algorithmic trends from YouTube & Instagram radar...');
       renderTrendingSection();
     });
 
@@ -2969,6 +3295,7 @@
 
     // Video analysis
     document.getElementById('nav-sidebar-analyze')?.addEventListener('click', () => openAnalyzeModal());
+    document.getElementById('btn-view-all-posts')?.addEventListener('click', () => revealSection('section-trending'));
     document.getElementById('close-analyze-modal')?.addEventListener('click', closeAnalyzeModal);
     document.getElementById('analyze-form')?.addEventListener('submit', e => {
       e.preventDefault();
@@ -3019,8 +3346,6 @@
         showToast('Please enter a hook headline to score.');
         return;
       }
-
-      showToast('Running AI Virality Scoring Neural Engine...');
       const res = await VantageAPI.scoreHookAI(text, platform, niche);
       if (!res) return;
 
@@ -3102,7 +3427,6 @@
         activeTrendingNiche = pill.getAttribute('data-niche') || 'all';
         renderTrendingSection();
         renderIdeasSection();
-        showToast(`Filtered to genre: ${pill.textContent.trim()}`);
       });
     });
 
@@ -3414,6 +3738,15 @@
   }
 
   // ================= 9. INITIALIZATION =================
+  // Dashboard starts blurred (body.is-loading) and fades into focus once the session is known.
+  function revealApp() {
+    document.body.classList.remove('is-loading');
+    document.body.classList.add('is-ready');
+    // The blur-in plays once on load; switching tabs later must not replay it.
+    setTimeout(() => document.body.classList.add('reveal-done'), 1200);
+  }
+  setTimeout(revealApp, 2500); // never leave the page blurred if something below stalls
+
   async function init() {
     consumeOAuthRedirect();
     document.querySelectorAll('.dash-tab').forEach(t => { t.onclick = () => showDashPane(t.dataset.pane); });
@@ -3464,6 +3797,7 @@
         closeAuthScreen();
       }
     }
+    revealApp();
   }
 
   window.vantageApp = {

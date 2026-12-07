@@ -117,3 +117,16 @@ test('image proxy only fetches Instagram/YouTube CDNs over https', async () => {
     assert.strictEqual(r.status, 400, u);
   }
 });
+
+test('youtube face needs no key: reads the public channel photo; bad handles are refused', async () => {
+  mockFetch([['youtube.com/@mkbhd', { ok: true, status: 200, text: async () => '<meta property="og:image" content="https://yt3.googleusercontent.com/abc=s900-c-k">' }]]);
+  const got = [];
+  const https = require('https');
+  const realGet = https.get;
+  https.get = (u, o, cb) => { got.push(String(u)); return { on() { return this; } }; };
+  call('face', { url: '/?platform=youtube&handle=@mkbhd', user: null }); // never ends: the stub swallows the image request
+  await new Promise(r => setTimeout(r, 20));
+  https.get = realGet;
+  assert.deepStrictEqual(got, ['https://yt3.googleusercontent.com/abc=s176-c-k']);
+  assert.strictEqual((await call('face', { url: '/?platform=youtube&handle=a%20b', user: null })).status, 400);
+});
