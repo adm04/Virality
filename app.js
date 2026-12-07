@@ -727,23 +727,23 @@
 
     const chips = [
       {
-        icon: '<svg class="lucide lucide-tag" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 2H2v10l9.29 9.29c.94.94 2.48.94 3.42 0l6.58-6.58c.94-.94.94-2.48 0-3.42L12 2Z"/><circle cx="7" cy="7" r=".5" fill="currentColor"/></svg>',
+        icon: '<svg class="hgi hgi-tag" viewBox="0 0 24 24" fill="none"><path d="M8 2H9.01472C10.241 2 10.8541 2 11.4054 2.22836C11.9567 2.45672 12.3903 2.89027 13.2574 3.75736L21.1262 11.6263C21.6841 12.1867 21.9982 12.9449 22 13.7357L22 13.75L22 13.7643C21.9982 14.5551 21.6841 15.3133 21.1262 15.8737L15.8737 21.1262C15.3133 21.6841 14.5551 21.9982 13.7643 22L13.75 22L13.7357 22C12.9449 21.9982 12.1867 21.6841 11.6263 21.1262L3.75736 13.2574C2.89027 12.3903 2.45672 11.9567 2.22836 11.4054C2 10.8541 2 10.241 2 9.01472V8C2 5.17157 2 3.75736 2.87868 2.87868C3.75736 2 5.17157 2 8 2Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M7.5 7.25V7.5M8 7.5C8 7.77614 7.77614 8 7.5 8C7.22386 8 7 7.77614 7 7.5C7 7.22386 7.22386 7 7.5 7C7.77614 7 8 7.22386 8 7.5Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></svg>',
         label: `Niches: ${(creatorProfile.niches || ['ai', 'technology']).map(n => n.toUpperCase()).join(' • ')}`
       },
       {
-        icon: '<svg class="lucide lucide-video" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m22 8-6 4 6 4V8Z"/><rect width="14" height="12" x="2" y="6" rx="2"/></svg>',
+        icon: '<svg class="hgi hgi-video" viewBox="0 0 24 24" fill="none"><path d="M2 11C2 7.70017 2 6.05025 3.02513 5.02513C4.05025 4 5.70017 4 9 4H10C13.2998 4 14.9497 4 15.9749 5.02513C17 6.05025 17 7.70017 17 11V13C17 16.2998 17 17.9497 15.9749 18.9749C14.9497 20 13.2998 20 10 20H9C5.70017 20 4.05025 20 3.02513 18.9749C2 17.9497 2 16.2998 2 13V11Z" stroke="currentColor" stroke-width="1.5"/><path d="M17 8.90585L17.1259 8.80196C19.2417 7.05623 20.2996 6.18336 21.1498 6.60482C22 7.02628 22 8.42355 22 11.2181V12.7819C22 15.5765 22 16.9737 21.1498 17.3952C20.2996 17.8166 19.2417 16.9438 17.1259 15.198L17 15.0941" stroke="currentColor" stroke-linecap="round" stroke-width="1.5"/><circle cx="11.5" cy="9.5" r="1.5" stroke="currentColor" stroke-width="1.5"/></svg>',
         label: `Formats: ${(creatorProfile.content_types || ['reels', 'shorts', 'youtube']).join(' / ')}`
       },
       {
-        icon: '<svg class="lucide lucide-target" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>',
+        icon: '<svg class="hgi hgi-target" viewBox="0 0 24 24" fill="none"><path d="M17 12C17 14.7614 14.7614 17 12 17C9.23858 17 7 14.7614 7 12C7 9.23858 9.23858 7 12 7" stroke="currentColor" stroke-linecap="round" stroke-width="1.5"/><path d="M14 2.20004C13.3538 2.06886 12.6849 2 12 2C6.47715 2 2 6.47715 2 12C2 17.5228 6.47715 22 12 22C17.5228 22 22 17.5228 22 12C22 11.3151 21.9311 10.6462 21.8 10" stroke="currentColor" stroke-linecap="round" stroke-width="1.5"/><path d="M12.0303 11.9625L16.5832 7.4096M19.7404 4.34462L19.1872 2.35748C19.0853 2.03011 18.6914 1.89965 18.4259 2.11662C16.9898 3.29018 15.4254 4.87091 16.703 7.36419C19.2771 8.56455 20.7466 6.94584 21.8733 5.5853C22.0975 5.3146 21.9623 4.90767 21.6247 4.81005L19.7404 4.34462Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></svg>',
         label: `Goal: ${creatorProfile.goals === 'monetize' ? 'Monetize & Scale' : 'Maximize Views'}`
       },
       {
-        icon: '<svg class="lucide lucide-users" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>',
+        icon: '<svg class="hgi hgi-users" viewBox="0 0 24 24" fill="none"><path d="M18.4995 20.5C18.2663 17.5685 15.8417 15.2477 12.808 15.0521L11.9995 15C11.7107 15.0076 11.4416 15.0178 11.1877 15.0298C8.18075 15.1723 5.7304 17.5974 5.49951 20.5" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M15.2495 9.25C15.2495 11.0449 13.7944 12.5 11.9995 12.5C10.2046 12.5 8.74952 11.0449 8.74952 9.25C8.74952 7.45507 10.2046 6 11.9995 6C13.7944 6 15.2495 7.45507 15.2495 9.25Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M5.50249 8.5C5.17908 7.99485 4.99158 7.39432 4.99158 6.75C4.99158 4.95507 6.44665 3.5 8.24157 3.5C8.68752 3.5 9.1125 3.58982 9.49939 3.75235" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M18.4963 8.5C18.8197 7.99485 19.0072 7.39432 19.0072 6.75C19.0072 4.95507 17.5521 3.5 15.7572 3.5C15.3113 3.5 14.8863 3.58982 14.4994 3.75235" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M22.0007 17.9996C21.8208 15.7374 19.9995 13.5 17.9995 13" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M1.99927 17.9996C2.17923 15.7374 4.00049 13.5 6.00049 13" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></svg>',
         label: `Audience: ${creatorProfile.country || 'India'} (${creatorProfile.age_range || '18-34'})`
       },
       {
-        icon: '<svg class="lucide lucide-shield-check" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></svg>',
+        icon: '<svg class="hgi hgi-shield-check" viewBox="0 0 24 24" fill="none"><path d="M18.7088 3.49534C16.8165 2.55382 14.5009 2 12 2C9.4991 2 7.1835 2.55382 5.29116 3.49534C4.36318 3.95706 3.89919 4.18792 3.4496 4.91378C3 5.63965 3 6.34248 3 7.74814V11.2371C3 16.9205 7.54236 20.0804 10.173 21.4338C10.9067 21.8113 11.2735 22 12 22C12.7265 22 13.0933 21.8113 13.8269 21.4338C16.4576 20.0804 21 16.9205 21 11.2371L21 7.74814C21 6.34249 21 5.63966 20.5504 4.91378C20.1008 4.18791 19.6368 3.95706 18.7088 3.49534Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></svg>',
         label: `Plan: ${(currentUser.tier || 'PRO').toUpperCase()}`
       }
     ];
@@ -776,6 +776,86 @@
     }
   }
 
+  // --- Dashboard tabs: "Spy your competitors" / "Next video you should make" ---
+  function showDashPane(name) {
+    document.querySelectorAll('.dash-tab').forEach(t => {
+      const on = t.dataset.pane === name;
+      t.classList.toggle('active', on);
+      t.setAttribute('aria-selected', String(on));
+    });
+    document.querySelectorAll('.dash-pane').forEach(p => { p.hidden = p.dataset.pane !== name; });
+  }
+
+  function revealSection(id) {
+    const el = document.getElementById(id);
+    if (!el) return;
+    const pane = el.closest('.dash-pane');
+    if (pane && pane.hidden) showDashPane(pane.dataset.pane);
+    el.scrollIntoView({ behavior: 'smooth' });
+  }
+
+  // --- Competitor stories row ---
+  function renderCompetitorStories() {
+    const row = document.getElementById('competitor-stories');
+    if (!row) return;
+    const comps = getTrackedCompetitors();
+    row.innerHTML = `
+      <button class="story story-add" id="story-add" type="button">
+        <span class="story-ring"><span class="story-avatar">+</span></span>
+        <span class="story-name">Add</span>
+      </button>` + comps.map(c => `
+      <button class="story" data-handle="${escapeHtml(c.handle)}" type="button" title="${escapeHtml(c.name)}">
+        <span class="story-ring ${c.platform === 'youtube' ? 'yt' : 'ig'}"><span class="story-avatar">${escapeHtml(c.avatarText || c.name.slice(0, 2).toUpperCase())}</span></span>
+        <span class="story-name">${escapeHtml(c.name)}</span>
+      </button>`).join('');
+    document.getElementById('story-add')?.addEventListener('click', () => {
+      revealSection('section-competitors');
+      document.getElementById('input-competitor-handle')?.focus();
+    });
+    row.querySelectorAll('.story[data-handle]').forEach(b => b.addEventListener('click', () => {
+      const handle = b.dataset.handle;
+      const input = document.getElementById('channel-handle-input');
+      if (input) input.value = handle.replace('@', '');
+      openChannelInspector();
+      runChannelScan(handle);
+    }));
+    renderProfileCard();
+  }
+
+  // --- Profile card (left column) ---
+  function renderProfileCard() {
+    const set = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+    const name = (currentUser && currentUser.name) || 'Creator';
+    const acc = (creatorProfile && creatorProfile.connected_accounts) || {};
+    const followers = acc.instagram ? acc.instagram.followers : acc.youtube ? acc.youtube.subscribers : null;
+    set('profile-avatar', name.slice(0, 1).toUpperCase());
+    set('profile-name', name);
+    set('profile-handle', acc.instagram ? '@' + acc.instagram.username : acc.youtube ? acc.youtube.title : 'Connect an account in Settings');
+    set('profile-stat-followers', followers == null ? '–' : Intl.NumberFormat('en', { notation: 'compact' }).format(followers));
+    set('profile-stat-tracking', getTrackedCompetitors().length);
+    set('profile-stat-saved', (savedLibrary || []).length);
+  }
+
+  // --- Right rail: what to make next ---
+  function renderNextVideoRail() {
+    const box = document.getElementById('rail-next-video');
+    if (!box) return;
+    const niches = (creatorProfile && creatorProfile.niches) || [];
+    const pool = VantageTrendsData.SEED_TRENDS;
+    const mine = pool.filter(t => niches.includes(t.niche));
+    const picks = (mine.length ? mine : pool).slice().sort((a, b) => (b.live - a.live) || (b.outlierScore - a.outlierScore)).slice(0, 5);
+    box.innerHTML = picks.map(t => `
+      <button class="rail-item" data-id="${escapeHtml(t.id)}" type="button">
+        <span class="rail-item-title">${escapeHtml(t.topic)}</span>
+        <span class="rail-item-meta">${escapeHtml([t.outlierMultiplier, t.platformName].filter(Boolean).join(' · '))}</span>
+      </button>`).join('');
+    box.querySelectorAll('.rail-item').forEach(b => b.addEventListener('click', async () => {
+      selectedTrendForIdeas = VantageTrendsData.SEED_TRENDS.find(x => x.id === b.dataset.id);
+      await renderIdeasSection();
+      revealSection('section-ideas');
+    }));
+  }
+
   // --- Section 1: Trending For You ---
   function renderTrendingSection() {
     const container = document.getElementById('trending-cards-container');
@@ -804,7 +884,7 @@
     if (trends.length === 0) {
       container.innerHTML = `
         <div class="empty-state" style="grid-column: 1 / -1; padding: 48px 24px; text-align: center; background: #FFFFFF; border-radius: var(--radius-lg); border: var(--border-light);">
-          <div style="margin-bottom: 10px; color: var(--text-tertiary);"><svg class="lucide lucide-radar" width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M19.07 4.93A10 10 0 0 0 6.99 3.34"/><path d="M4 6h.01"/><path d="M2.29 9.62A10 10 0 1 0 21.31 8.35"/><path d="M16.24 7.76A6 6 0 1 0 8.23 16.24"/><path d="M12 18h.01"/><path d="m14 10-4 4"/></svg></div>
+          <div style="margin-bottom: 10px; color: var(--text-tertiary);"><svg class="hgi hgi-radar" viewBox="0 0 24 24" fill="none"><path d="M16.5962 16.5962C14.0578 19.1346 9.94221 19.1346 7.40381 16.5962C4.8654 14.0578 4.8654 9.94221 7.40381 7.40381C8.92815 5.87946 11.0212 5.27051 13 5.57693" stroke="currentColor" stroke-linecap="round" stroke-width="1.5"/><path d="M12 12L16.9497 7.05025C17.9829 6.01707 18.4995 5.50048 18.3867 4.75173C18.2739 4.00298 17.7382 3.7198 16.6667 3.15343C15.2736 2.41699 13.6855 2 12 2C6.47715 2 2 6.47715 2 12C2 17.5228 6.47715 22 12 22C17.5228 22 22 17.5228 22 12C22 10.5778 21.7031 9.22492 21.1679 8" stroke="currentColor" stroke-linecap="round" stroke-width="1.5"/></svg></div>
           <h3 style="font-size: 16px; font-weight: 700; margin-bottom: 6px; color: var(--text-primary);">No Outliers Found in This Filter</h3>
           <p style="font-size: 13px; color: var(--text-secondary); margin-bottom: 16px;">Try switching to another genre or viewing "All Niches".</p>
           <button class="btn btn-secondary btn-sm" id="btn-reset-trending-filter" type="button">Reset Genre & Platform Filters</button>
@@ -822,18 +902,19 @@
 
     container.innerHTML = trends.map(t => {
       return `
-        <article class="trend-card" data-id="${t.id}">
-          <div class="trend-card-header">
-            <span class="platform-pill ${t.platform}">${escapeHtml(t.platformName)}</span>
-            <div class="score-badge tier-viral">
-              <span class="score-val">${t.outlierScore || 94}</span>
-              <span class="score-tag">${t.live ? 'LIVE' : 'EXPLOSIVE'}</span>
+        <article class="trend-card" data-id="${escapeHtml(t.id)}">
+          <div class="post-head">
+            <span class="post-avatar">${escapeHtml(((t.channel || t.topic || '?').replace('@', '')[0] || '?').toUpperCase())}</span>
+            <div class="post-id">
+              <div class="post-author">${escapeHtml(t.channel_handle || t.nicheName || t.topic)}</div>
+              <div class="post-meta">${escapeHtml([t.platformName, t.published].filter(Boolean).join(' · '))}</div>
             </div>
+            <span class="score-badge">${escapeHtml(t.outlierMultiplier || t.outlierScore || '')}${t.live ? ' · Live' : ''}</span>
           </div>
+          ${t.thumbnail ? `<img class="post-thumb" src="${escapeHtml(t.thumbnail)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">` : ''}
 
           <h3 class="trend-topic-title">${escapeHtml(t.topic)}</h3>
           <div class="trend-hook-preview">"${escapeHtml(t.title)}"</div>
-          ${t.live && t.url ? `<a class="trend-live-source" href="${escapeHtml(t.url)}" target="_blank" rel="noopener" onclick="event.stopPropagation()" style="display:block; font-size:12px; color:var(--text-secondary); margin:-4px 0 10px;">${escapeHtml(t.channel_handle || '')} · ${escapeHtml(t.published || '')} · View on Instagram ↗</a>` : ''}
 
           <div class="trend-metrics-row">
             <div class="metric-item">
@@ -852,12 +933,12 @@
 
           <div class="trend-card-actions">
             <button class="btn btn-secondary btn-sm btn-why-trending" data-id="${t.id}" type="button">
-              <svg class="lucide lucide-info" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
-              <span>Why Trending?</span>
+              <svg class="hgi hgi-info" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M12 16V12" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M12.125 8.25H12M12.25 8.25C12.25 8.11193 12.1381 8 12 8C11.8619 8 11.75 8.11193 11.75 8.25C11.75 8.38807 11.8619 8.5 12 8.5C12.1381 8.5 12.25 8.38807 12.25 8.25Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></svg>
+              <span>Why it worked</span>
             </button>
             <button class="btn btn-primary btn-sm btn-generate-ideas" data-id="${t.id}" type="button">
-              <svg class="lucide lucide-sparkles" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/></svg>
-              <span>Generate 12 Angles</span>
+              <svg class="hgi hgi-sparkles" viewBox="0 0 24 24" fill="none"><path d="M15 2L15.5387 4.39157C15.9957 6.42015 17.5798 8.00431 19.6084 8.46127L22 9L19.6084 9.53873C17.5798 9.99569 15.9957 11.5798 15.5387 13.6084L15 16L14.4613 13.6084C14.0043 11.5798 12.4202 9.99569 10.3916 9.53873L8 9L10.3916 8.46127C12.4201 8.00431 14.0043 6.42015 14.4613 4.39158L15 2Z" stroke="currentColor" stroke-linejoin="round" stroke-width="1.5"/><path d="M7 12L7.38481 13.7083C7.71121 15.1572 8.84275 16.2888 10.2917 16.6152L12 17L10.2917 17.3848C8.84275 17.7112 7.71121 18.8427 7.38481 20.2917L7 22L6.61519 20.2917C6.28879 18.8427 5.15725 17.7112 3.70827 17.3848L2 17L3.70827 16.6152C5.15725 16.2888 6.28879 15.1573 6.61519 13.7083L7 12Z" stroke="currentColor" stroke-linejoin="round" stroke-width="1.5"/></svg>
+              <span>Make my version</span>
             </button>
           </div>
         </article>
@@ -879,7 +960,7 @@
           selectedTrendForIdeas = t;
           showToast(`Analyzing algorithmic signals & generating 12 angles for "${t.topic}"...`);
           await renderIdeasSection();
-          document.getElementById('section-ideas')?.scrollIntoView({ behavior: 'smooth' });
+          revealSection('section-ideas');
         }
       });
     });
@@ -887,6 +968,7 @@
     container.querySelectorAll('.trend-card').forEach(card => {
       card.addEventListener('click', () => openTrendInspector(card.getAttribute('data-id')));
     });
+    renderNextVideoRail();
 
     refreshLucideIcons();
   }
@@ -1143,15 +1225,15 @@
 
         <div class="idea-card-footer">
           <button class="btn btn-secondary btn-sm btn-open-script-studio" data-json="${escapeHtml(JSON.stringify(idea))}" type="button">
-            <svg class="lucide lucide-clapperboard" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.2 6 3 11l-.9-2.4c-.3-1.1.3-2.2 1.3-2.5l13.5-4c1.1-.3 2.2.3 2.5 1.3Z"/><path d="M3 11h18v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/></svg>
+            <svg class="hgi hgi-clapperboard" viewBox="0 0 24 24" fill="none"><path d="M2.5 10.5C2.5 6.72876 2.5 4.84315 3.67157 3.67157C4.84315 2.5 6.72876 2.5 10.5 2.5H13.5C17.2712 2.5 19.1569 2.5 20.3284 3.67157C21.5 4.84315 21.5 6.72876 21.5 10.5V13.5C21.5 17.2712 21.5 19.1569 20.3284 20.3284C19.1569 21.5 17.2712 21.5 13.5 21.5H10.5C6.72876 21.5 4.84315 21.5 3.67157 20.3284C2.5 19.1569 2.5 17.2712 2.5 13.5V10.5Z" stroke="currentColor" stroke-width="1.5"/><path d="M3 8H22" stroke="currentColor" stroke-width="1.5"/><path d="M6 8L11.5 2.5" stroke="currentColor" stroke-width="1.5"/><path d="M13 8L18.5 2.5" stroke="currentColor" stroke-width="1.5"/><path d="M6.5 17.5H10.5" stroke="currentColor" stroke-linecap="round" stroke-width="1.5"/><path d="M6.5 13.5L15.5 13.5" stroke="currentColor" stroke-linecap="round" stroke-width="1.5"/></svg>
             <span>AI Script</span>
           </button>
           <button class="btn btn-secondary btn-sm copy-idea-btn" data-hook="${escapeHtml(idea.hook)}" type="button">
-            <svg class="lucide lucide-copy" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
+            <svg class="hgi hgi-copy" viewBox="0 0 24 24" fill="none"><path d="M7.5 14.5C7.5 11.2002 7.5 9.55025 8.52513 8.52513C9.55025 7.5 11.2002 7.5 14.5 7.5C17.7998 7.5 19.4497 7.5 20.4749 8.52513C21.5 9.55025 21.5 11.2002 21.5 14.5C21.5 17.7998 21.5 19.4497 20.4749 20.4749C19.4497 21.5 17.7998 21.5 14.5 21.5C11.2002 21.5 9.55025 21.5 8.52513 20.4749C7.5 19.4497 7.5 17.7998 7.5 14.5Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M7.5 16.5C6.10355 16.5 5.40533 16.5 4.84402 16.3036C3.83866 15.9518 3.0482 15.1613 2.69641 14.156C2.5 13.5947 2.5 12.8964 2.5 11.5V9.5C2.5 6.20017 2.5 4.55025 3.52513 3.52513C4.55025 2.5 6.20017 2.5 9.5 2.5H11.5C12.8964 2.5 13.5947 2.5 14.156 2.69641C15.1613 3.0482 15.9518 3.83866 16.3036 4.84402C16.5 5.40533 16.5 6.10355 16.5 7.5" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></svg>
             <span>Copy Hook</span>
           </button>
           <button class="btn btn-primary btn-sm save-to-lib-btn" data-json="${escapeHtml(JSON.stringify(idea))}" type="button">
-            <svg class="lucide lucide-bookmark" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
+            <svg class="hgi hgi-bookmark" viewBox="0 0 24 24" fill="none"><path d="M4.5 18.212V8.23515C4.5 5.53157 4.5 4.17979 5.32376 3.33989C6.14752 2.5 7.47335 2.5 10.125 2.5H13.875C16.5267 2.5 17.8525 2.5 18.6762 3.33989C19.5 4.17979 19.5 5.53158 19.5 8.23515V18.212C19.5 20.1274 19.5 21.0852 18.8987 21.4076C18.2975 21.7301 17.5234 21.1875 15.9753 20.1024L14.1245 18.805C13.0964 18.0843 12.5824 17.724 12 17.724C11.4176 17.724 10.9036 18.0843 9.87552 18.805L8.02469 20.1024C6.47657 21.1875 5.70252 21.7301 5.10126 21.4076C4.5 21.0852 4.5 20.1274 4.5 18.212Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M10 7H14" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></svg>
             <span>Save to Library</span>
           </button>
         </div>
@@ -1231,7 +1313,7 @@
           chipsHtml += `
             <span class="filter-chip-item">
               <span>Query: "${escapeHtml(searchQuery.trim())}"</span>
-              <button class="chip-remove-btn" id="chip-remove-query" aria-label="Remove search query"><svg class="lucide lucide-x" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
+              <button class="chip-remove-btn" id="chip-remove-query" aria-label="Remove search query"><svg class="hgi hgi-x" viewBox="0 0 24 24" fill="none"><path d="M18.9991 19L5 5.00098" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M19 5L5.00092 18.999" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></svg></button>
             </span>
           `;
         }
@@ -1240,7 +1322,7 @@
           chipsHtml += `
             <span class="filter-chip-item">
               <span>Topic: ${escapeHtml(tObj ? tObj.name : activeTopicFilter)}</span>
-              <button class="chip-remove-btn" id="chip-remove-topic" aria-label="Remove topic filter"><svg class="lucide lucide-x" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
+              <button class="chip-remove-btn" id="chip-remove-topic" aria-label="Remove topic filter"><svg class="hgi hgi-x" viewBox="0 0 24 24" fill="none"><path d="M18.9991 19L5 5.00098" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M19 5L5.00092 18.999" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></svg></button>
             </span>
           `;
         }
@@ -1249,7 +1331,7 @@
           chipsHtml += `
             <span class="filter-chip-item">
               <span>Niche: ${escapeHtml(nObj ? nObj.name : activeNicheFilter.toUpperCase())}</span>
-              <button class="chip-remove-btn" id="chip-remove-niche" aria-label="Remove niche filter"><svg class="lucide lucide-x" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
+              <button class="chip-remove-btn" id="chip-remove-niche" aria-label="Remove niche filter"><svg class="hgi hgi-x" viewBox="0 0 24 24" fill="none"><path d="M18.9991 19L5 5.00098" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M19 5L5.00092 18.999" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></svg></button>
             </span>
           `;
         }
@@ -1311,7 +1393,7 @@
 
         <div class="card-meta-footer">
           <div class="metric-pill positive">
-            <svg class="lucide lucide-activity" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+            <svg class="hgi hgi-activity" viewBox="0 0 24 24" fill="none"><path d="M12 21C7.75736 21 5.63604 21 4.31802 19.682C3 18.364 3 16.2426 3 12C3 7.75736 3 5.63604 4.31802 4.31802C5.63604 3 7.75736 3 12 3C16.2426 3 18.364 3 19.682 4.31802C21 5.63604 21 7.75736 21 12C21 16.2426 21 18.364 19.682 19.682C18.364 21 16.2426 21 12 21Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M7 14L9 12C9.40894 11.5911 9.61341 11.3866 9.83398 11.2773C10.2536 11.0693 10.7464 11.0693 11.166 11.2773C11.3866 11.3866 11.5911 11.5911 12 12L12 12C12.4089 12.4089 12.6134 12.6134 12.834 12.7227C13.2536 12.9307 13.7464 12.9307 14.166 12.7227C14.3866 12.6134 14.5911 12.4089 15 12L17 10" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></svg>
             <span>${escapeHtml(t.outlierText)}</span>
           </div>
           <button class="btn btn-secondary btn-sm btn-inspect-search" data-id="${t.id}" type="button">Inspect</button>
@@ -1361,7 +1443,7 @@
     container.innerHTML = VantageTrendsData.CURATED_NICHES.map(item => `
       <button class="niche-item-btn ${item.id === activeNicheFilter ? 'selected' : ''}" data-niche="${item.id}" type="button">
         <span>${escapeHtml(item.name)}</span>
-        ${item.id === activeNicheFilter ? '<svg class="lucide lucide-check" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>' : ''}
+        ${item.id === activeNicheFilter ? '<svg class="hgi hgi-check" viewBox="0 0 24 24" fill="none"><path d="M5 14L8.5 17.5L19 6.5" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></svg>' : ''}
       </button>
     `).join('');
 
@@ -1386,6 +1468,7 @@
     if (!board) return;
 
     if (allCountEl) allCountEl.textContent = savedLibrary.length;
+    renderProfileCard();
     const sidebarLibCount = document.getElementById('sidebar-lib-count');
     if (sidebarLibCount) sidebarLibCount.textContent = savedLibrary.length;
 
@@ -1444,7 +1527,7 @@
                         <option value="editing" ${item.stage === 'editing' ? 'selected' : ''}>Editing</option>
                         <option value="published" ${item.stage === 'published' ? 'selected' : ''}>Published</option>
                       </select>
-                      <button class="btn-lib-del" data-id="${item.id}" title="Delete Idea" type="button" aria-label="Delete"><svg class="lucide lucide-trash-2" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/><line x1="10" x2="10" y1="11" y2="17"/><line x1="14" x2="14" y1="11" y2="17"/></svg></button>
+                      <button class="btn-lib-del" data-id="${item.id}" title="Delete Idea" type="button" aria-label="Delete"><svg class="hgi hgi-trash-2" viewBox="0 0 24 24" fill="none"><path d="M18.8516 16.3743L19.5 6H4.5L5.14839 16.3743C5.315 19.0401 5.39831 20.373 6.26426 21.1865C7.13021 22 8.46571 22 11.1367 22H12.8633C15.5343 22 16.8698 22 17.7357 21.1865C18.6017 20.373 18.685 19.0401 18.8516 16.3743Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M16 6H21M16 6L15.3778 4.34082C15.0007 3.33524 14.8122 2.83245 14.4402 2.50292C14.3213 2.39765 14.1904 2.3069 14.0501 2.2326C13.6109 2 13.074 2 12 2C10.926 2 10.3891 2 9.9499 2.2326C9.8096 2.3069 9.67865 2.39765 9.55982 2.50292C9.18783 2.83245 8.99928 3.33524 8.62219 4.34082L8 6M16 6H8M3 6H8" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M9.5 11V17M14.5 11V17" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></svg></button>
                     </div>
                   </td>
                 </tr>
@@ -1480,10 +1563,10 @@
                     <span class="lib-score">Score ${item.score || 92}</span>
                     <div class="lib-card-actions-right">
                       <button class="btn-lib-script btn-open-script-studio" data-json="${escapeHtml(JSON.stringify(item))}" type="button" title="Open AI Script Studio">
-                        <svg class="lucide lucide-zap" width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+                        <svg class="hgi hgi-zap" viewBox="0 0 24 24" fill="none"><path d="M5.22576 11.3294L12.224 2.34651C12.7713 1.64397 13.7972 2.08124 13.7972 3.01707V9.96994C13.7972 10.5305 14.1995 10.985 14.6958 10.985H18.0996C18.8729 10.985 19.2851 12.0149 18.7742 12.6706L11.776 21.6535C11.2287 22.356 10.2028 21.9188 10.2028 20.9829V14.0301C10.2028 13.4695 9.80048 13.015 9.3042 13.015H5.90035C5.12711 13.015 4.71494 11.9851 5.22576 11.3294Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></svg>
                         <span>Script</span>
                       </button>
-                      <button class="btn-lib-del" data-id="${item.id}" title="Delete Idea" type="button" aria-label="Delete"><svg class="lucide lucide-trash-2" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/><line x1="10" x2="10" y1="11" y2="17"/><line x1="14" x2="14" y1="11" y2="17"/></svg></button>
+                      <button class="btn-lib-del" data-id="${item.id}" title="Delete Idea" type="button" aria-label="Delete"><svg class="hgi hgi-trash-2" viewBox="0 0 24 24" fill="none"><path d="M18.8516 16.3743L19.5 6H4.5L5.14839 16.3743C5.315 19.0401 5.39831 20.373 6.26426 21.1865C7.13021 22 8.46571 22 11.1367 22H12.8633C15.5343 22 16.8698 22 17.7357 21.1865C18.6017 20.373 18.685 19.0401 18.8516 16.3743Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M16 6H21M16 6L15.3778 4.34082C15.0007 3.33524 14.8122 2.83245 14.4402 2.50292C14.3213 2.39765 14.1904 2.3069 14.0501 2.2326C13.6109 2 13.074 2 12 2C10.926 2 10.3891 2 9.9499 2.2326C9.8096 2.3069 9.67865 2.39765 9.55982 2.50292C9.18783 2.83245 8.99928 3.33524 8.62219 4.34082L8 6M16 6H8M3 6H8" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M9.5 11V17M14.5 11V17" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></svg></button>
                     </div>
                   </div>
 
@@ -1655,7 +1738,7 @@
           };
           closeChannelInspector();
           renderIdeasSection();
-          document.getElementById('section-ideas')?.scrollIntoView({ behavior: 'smooth' });
+          revealSection('section-ideas');
           showToast(`Generated 12 AI angles from competitor outlier!`);
         });
       });
@@ -1909,6 +1992,7 @@
   function renderCompetitorSection() {
     const container = document.getElementById('competitor-cards-container');
     if (!container) return;
+    renderCompetitorStories();
 
     const competitors = getTrackedCompetitors();
     const filtered = competitors.filter(c => {
@@ -1919,7 +2003,7 @@
     if (filtered.length === 0) {
       container.innerHTML = `
         <div style="grid-column: 1 / -1; padding: 32px; text-align: center; background: rgba(255,255,255,0.85); border-radius: 12px; border: 1px dashed rgba(0,0,0,0.12);">
-          <svg class="lucide lucide-crosshair" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-bottom: 8px; color: var(--text-tertiary);"><circle cx="12" cy="12" r="10"/><line x1="22" x2="18" y1="12" y2="12"/><line x1="6" x2="2" y1="12" y2="12"/><line x1="12" x2="12" y1="6" y2="2"/><line x1="12" x2="12" y1="22" y2="18"/></svg>
+          <svg class="hgi hgi-crosshair" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M12 2V5" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M12 19V22" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M22 12L19 11.9993" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M5 12H2" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M12 10V14" stroke="currentColor" stroke-linecap="round" stroke-width="1.5"/><path d="M14 12L10.0156 11.9902" stroke="currentColor" stroke-linecap="round" stroke-width="1.5"/></svg>
           <div style="font-weight: 700; font-size: 14px; color: var(--text-primary);">No competitors found for this platform.</div>
           <div style="font-size: 12px; color: var(--text-secondary); margin-top: 4px;">Use the input bar above to fetch any creator on YouTube or Instagram.</div>
         </div>
@@ -1936,15 +2020,15 @@
               <span>${escapeHtml(comp.avatarText || comp.name.substring(0, 2).toUpperCase())}</span>
               <span class="comp-platform-badge ${escapeHtml(comp.platform)}">
                 ${comp.platform === 'youtube' 
-                  ? '<svg class="lucide lucide-play" width="8" height="8" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"/></svg>'
-                  : '<svg class="lucide lucide-camera" width="8" height="8" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="4"/></svg>'
+                  ? '<svg class="hgi hgi-play" viewBox="0 0 24 24" fill="none"><path d="M18.8906 12.846C18.5371 14.189 16.8667 15.138 13.5257 17.0361C10.296 18.8709 8.6812 19.7884 7.37983 19.4196C6.8418 19.2671 6.35159 18.9776 5.95624 18.5787C5 17.6139 5 15.7426 5 12C5 8.2574 5 6.3861 5.95624 5.42132C6.35159 5.02245 6.8418 4.73288 7.37983 4.58042C8.6812 4.21165 10.296 5.12907 13.5257 6.96393C16.8667 8.86197 18.5371 9.811 18.8906 11.154C19.0365 11.7084 19.0365 12.2916 18.8906 12.846Z" stroke="currentColor" stroke-linejoin="round" stroke-width="1.5"/></svg>'
+                  : '<svg class="hgi hgi-camera" viewBox="0 0 24 24" fill="none"><path d="M12.6974 3.5H11.303C10.5884 3.5 10.2311 3.5 9.91067 3.612C9.71499 3.68039 9.53113 3.77879 9.36568 3.90367C9.09474 4.10816 8.89655 4.40544 8.50018 5L8.50017 5.00001C8.29717 5.30453 7.99794 5.75337 7.87867 5.87871C7.58314 6.18927 7.19563 6.39666 6.77329 6.47029C6.60284 6.5 6.41985 6.5 6.05387 6.5C5.07379 6.5 4.58376 6.5 4.18307 6.61342C3.18074 6.89716 2.39734 7.68055 2.1136 8.68289C2.00018 9.08357 2.00018 9.57361 2.00018 10.5537V14.5C2.00018 17.3284 2.00018 18.7426 2.87886 19.6213C3.75754 20.5 5.17176 20.5 8.00018 20.5H16.0002C18.8286 20.5 20.2428 20.5 21.1215 19.6213C22.0002 18.7426 22.0002 17.3284 22.0002 14.5V10.5537C22.0002 9.57361 22.0002 9.08357 21.8868 8.68289C21.603 7.68055 20.8196 6.89716 19.8173 6.61342C19.4166 6.5 18.9266 6.5 17.9465 6.5C17.5805 6.5 17.3975 6.5 17.2271 6.47029C16.8047 6.39666 16.4172 6.18927 16.1217 5.87871C16.0024 5.75336 15.7032 5.30451 15.5002 5C15.1038 4.40544 14.9056 4.10816 14.6347 3.90367C14.4692 3.77879 14.2854 3.68039 14.0897 3.612C13.7693 3.5 13.412 3.5 12.6974 3.5Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M16.0002 13C16.0002 15.2091 14.2093 17 12.0002 17C9.79104 17 8.00018 15.2091 8.00018 13C8.00018 10.7909 9.79104 9 12.0002 9C14.2093 9 16.0002 10.7909 16.0002 13Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M19.1252 9.5H19.0002M19.2502 9.5C19.2502 9.63807 19.1383 9.75 19.0002 9.75C18.8621 9.75 18.7502 9.63807 18.7502 9.5C18.7502 9.36193 18.8621 9.25 19.0002 9.25C19.1383 9.25 19.2502 9.36193 19.2502 9.5Z" stroke="currentColor" stroke-linecap="round" stroke-width="1.5"/></svg>'
                 }
               </span>
             </div>
             <div class="comp-header-info">
               <div class="comp-name-row">
                 <span class="comp-title">${escapeHtml(comp.name)}</span>
-                <svg class="lucide lucide-badge-check" width="13" height="13" viewBox="0 0 24 24" fill="#059669" stroke="#FFFFFF" stroke-width="2"><path d="M3.85 8.62a4 4 0 0 1 4.78-4.77 4 4 0 0 1 6.74 0 4 4 0 0 1 4.78 4.78 4 4 0 0 1 0 6.74 4 4 0 0 1-4.77 4.78 4 4 0 0 1-6.75 0 4 4 0 0 1-4.78-4.77 4 4 0 0 1 0-6.76Z"/><path d="m9 12 2 2 4-4"/></svg>
+                <svg class="hgi hgi-badge-check" viewBox="0 0 24 24" fill="none"><path d="M18.9905 19H19M18.9905 19C18.3678 19.6175 17.2393 19.4637 16.4479 19.4637C15.4765 19.4637 15.0087 19.6537 14.3154 20.347C13.7251 20.9374 12.9337 22 12 22C11.0663 22 10.2749 20.9374 9.68457 20.347C8.99128 19.6537 8.52349 19.4637 7.55206 19.4637C6.76068 19.4637 5.63218 19.6175 5.00949 19C4.38181 18.3776 4.53628 17.2444 4.53628 16.4479C4.53628 15.4414 4.31616 14.9786 3.59938 14.2618C2.53314 13.1956 2.00002 12.6624 2 12C2.00001 11.3375 2.53312 10.8044 3.59935 9.73817C4.2392 9.09832 4.53628 8.46428 4.53628 7.55206C4.53628 6.76065 4.38249 5.63214 5 5.00944C5.62243 4.38178 6.7556 4.53626 7.55208 4.53626C8.46427 4.53626 9.09832 4.2392 9.73815 3.59937C10.8044 2.53312 11.3375 2 12 2C12.6625 2 13.1956 2.53312 14.2618 3.59937C14.9015 4.23907 15.5355 4.53626 16.4479 4.53626C17.2393 4.53626 18.3679 4.38247 18.9906 5C19.6182 5.62243 19.4637 6.75559 19.4637 7.55206C19.4637 8.55858 19.6839 9.02137 20.4006 9.73817C21.4669 10.8044 22 11.3375 22 12C22 12.6624 21.4669 13.1956 20.4006 14.2618C19.6838 14.9786 19.4637 15.4414 19.4637 16.4479C19.4637 17.2444 19.6182 18.3776 18.9905 19Z" stroke="currentColor" stroke-width="1.5"/><path d="M9 12.8929C9 12.8929 10.2 13.5447 10.8 14.5C10.8 14.5 12.6 10.75 15 9.5" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></svg>
               </div>
               <span class="comp-handle">${escapeHtml(comp.handle)}</span>
             </div>
@@ -1978,11 +2062,11 @@
 
         <div class="comp-card-footer">
           <button class="btn btn-primary btn-sm btn-comp-reverse-hook" data-comp-id="${escapeHtml(comp.id)}" type="button" title="Open AI Script Studio with this competitor hook">
-            <svg class="lucide lucide-sparkles" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/></svg>
+            <svg class="hgi hgi-sparkles" viewBox="0 0 24 24" fill="none"><path d="M15 2L15.5387 4.39157C15.9957 6.42015 17.5798 8.00431 19.6084 8.46127L22 9L19.6084 9.53873C17.5798 9.99569 15.9957 11.5798 15.5387 13.6084L15 16L14.4613 13.6084C14.0043 11.5798 12.4202 9.99569 10.3916 9.53873L8 9L10.3916 8.46127C12.4201 8.00431 14.0043 6.42015 14.4613 4.39158L15 2Z" stroke="currentColor" stroke-linejoin="round" stroke-width="1.5"/><path d="M7 12L7.38481 13.7083C7.71121 15.1572 8.84275 16.2888 10.2917 16.6152L12 17L10.2917 17.3848C8.84275 17.7112 7.71121 18.8427 7.38481 20.2917L7 22L6.61519 20.2917C6.28879 18.8427 5.15725 17.7112 3.70827 17.3848L2 17L3.70827 16.6152C5.15725 16.2888 6.28879 15.1573 6.61519 13.7083L7 12Z" stroke="currentColor" stroke-linejoin="round" stroke-width="1.5"/></svg>
             <span>Reverse Hook</span>
           </button>
           <button class="btn btn-secondary btn-sm btn-comp-inspect" data-handle="${escapeHtml(comp.handle)}" data-platform="${escapeHtml(comp.platform)}" type="button" title="View all outlier video anomalies">
-            <svg class="lucide lucide-scan" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/></svg>
+            <svg class="hgi hgi-scan" viewBox="0 0 24 24" fill="none"><path d="M6 12H18" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M8 21C7.07069 21 6.60603 21 6.21964 20.9231C4.63288 20.6075 3.39249 19.3671 3.07686 17.7804C3 17.394 3 16.9293 3 16M16 21C16.9293 21 17.394 21 17.7804 20.9231C19.3671 20.6075 20.6075 19.3671 20.9231 17.7804C21 17.394 21 16.9293 21 16M8 3C7.07069 3 6.60603 3 6.21964 3.07686C4.63288 3.39249 3.39249 4.63288 3.07686 6.21964C3 6.60603 3 7.07069 3 8M16 3C16.9293 3 17.394 3 17.7804 3.07686C19.3671 3.39249 20.6075 4.63288 20.9231 6.21964C21 6.60603 21 7.07069 21 8" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></svg>
             <span>Inspect</span>
           </button>
         </div>
@@ -2033,7 +2117,7 @@
     const existing = list.find(c => c.handle.toLowerCase() === fullHandle.toLowerCase());
     if (existing) {
       showToast(`Competitor ${fullHandle} is already on your tracking radar!`);
-      document.getElementById('section-competitors')?.scrollIntoView({ behavior: 'smooth' });
+      revealSection('section-competitors');
       return;
     }
 
@@ -2201,7 +2285,7 @@
     if (!alertBox) return;
     alertBox.className = `auth-alert ${type}`;
     alertBox.innerHTML = `
-      <svg class="lucide lucide-${type === 'error' ? 'alert-circle' : 'check-circle-2'}" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" x2="12" y1="8" y2="12"/><line x1="12" x2="12.01" y1="16" y2="16"/></svg>
+      ${type === 'error' ? '<svg class="hgi" width="14" height="14" viewBox="0 0 24 24" fill="none"><circle cx=\"12\" cy=\"12\" r=\"10\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"1.5\"/><path d=\"M12 8V12\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"1.5\"/><path d=\"M12.125 15.75H12M12.25 15.75C12.25 15.8881 12.1381 16 12 16C11.8619 16 11.75 15.8881 11.75 15.75C11.75 15.6119 11.8619 15.5 12 15.5C12.1381 15.5 12.25 15.6119 12.25 15.75Z\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"1.5\"/></svg>' : '<svg class="hgi" width="14" height="14" viewBox="0 0 24 24" fill="none"><path d=\"M22 12C22 6.47715 17.5228 2 12 2C6.47715 2 2 6.47715 2 12C2 17.5228 6.47715 22 12 22C17.5228 22 22 17.5228 22 12Z\" stroke=\"currentColor\" stroke-width=\"1.5\"/><path d=\"M8 12.5L10.5 15L16 9\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"1.5\"/></svg>'}
       <span>${escapeHtml(msg)}</span>
     `;
     alertBox.style.display = 'flex';
@@ -2210,6 +2294,102 @@
   function hideAuthAlert() {
     const alertBox = document.getElementById('auth-alert-box');
     if (alertBox) alertBox.style.display = 'none';
+  }
+
+  // --- Guest: a fresh server account, or a local-only session when there is no backend (GitHub Pages) ---
+  async function handleGuest() {
+    const res = await VantageAPI.guestLogin();
+    if (res && res.user) {
+      currentUser = res.user;
+      if (res.profile) creatorProfile = res.profile;
+      savedLibrary = Array.isArray(res.library) ? res.library : [];
+    } else {
+      VantageAPI.setToken('local_guest');
+      currentUser = { id: 'local_guest', name: 'Guest', tier: 'guest' };
+    }
+    updateHeaderAndSidebarUser();
+    updateCreatorPersonaChips();
+    updateLiveClockAndGreeting();
+    renderLibrarySection();
+    closeAuthScreen();
+  }
+
+  // --- OAuth ---
+  const OAUTH = {
+    google: { label: 'Continue with Google', signIn: true },
+    github: { label: 'Continue with GitHub', signIn: true },
+    instagram: { label: 'Continue with Instagram', signIn: true },
+    youtube: { label: 'YouTube', signIn: false }
+  };
+  let oauthProviders = [];
+
+  // The OAuth callback redirects to /#auth=<token> or /#auth_error=<message>.
+  function consumeOAuthRedirect() {
+    const h = new URLSearchParams(location.hash.slice(1));
+    const token = h.get('auth');
+    const error = h.get('auth_error');
+    if (!token && !error) return;
+    history.replaceState(null, '', location.pathname + location.search);
+    if (token) VantageAPI.setToken(token);
+    if (error) setTimeout(() => { openAuthScreen(); showAuthAlert(error); }, 0);
+  }
+
+  async function startOAuth(provider) {
+    try {
+      const res = await fetch(`${VantageConfig.API_BASE}/auth/oauth/${provider}/start`, {
+        method: 'POST',
+        headers: VantageAPI.getHeaders(),
+        credentials: 'same-origin'
+      });
+      const data = await res.json();
+      if (data.url) location.href = data.url;
+      else showToast(data.error || 'Sign-in is unavailable.');
+    } catch (e) {
+      showToast('Sign-in is unavailable.');
+    }
+  }
+
+  async function loadOAuthProviders() {
+    try {
+      const res = await fetch(`${VantageConfig.API_BASE}/auth/providers`);
+      if (res.ok) oauthProviders = (await res.json()).providers || [];
+    } catch (e) {}
+
+    const box = document.getElementById('auth-oauth-buttons');
+    const signIn = oauthProviders.filter(p => OAUTH[p] && OAUTH[p].signIn);
+    if (box) {
+      box.innerHTML = signIn.map(p => `
+        <button class="btn btn-secondary btn-oauth" data-provider="${p}" type="button">${escapeHtml(OAUTH[p].label)}</button>
+      `).join('');
+      box.hidden = signIn.length === 0;
+      document.getElementById('auth-oauth-divider').hidden = signIn.length === 0;
+      box.querySelectorAll('.btn-oauth').forEach(b => b.addEventListener('click', () => startOAuth(b.dataset.provider)));
+    }
+    renderConnectedAccounts();
+  }
+
+  function renderConnectedAccounts() {
+    const box = document.getElementById('connected-accounts');
+    if (!box) return;
+    const linked = (creatorProfile && creatorProfile.connected_accounts) || {};
+    const rows = ['youtube', 'instagram'].filter(p => oauthProviders.includes(p) || linked[p]);
+    if (rows.length === 0) {
+      box.innerHTML = '<p class="connected-empty">Not available on this deployment.</p>';
+      return;
+    }
+    const detail = (p, a) => p === 'youtube'
+      ? `${a.title} · ${Number(a.subscribers).toLocaleString()} subscribers`
+      : `@${a.username} · ${Number(a.followers).toLocaleString()} followers`;
+    box.innerHTML = rows.map(p => `
+      <div class="connected-row">
+        <div>
+          <div class="connected-name">${p === 'youtube' ? 'YouTube' : 'Instagram'}</div>
+          <div class="connected-detail">${linked[p] ? escapeHtml(detail(p, linked[p])) : 'Not connected'}</div>
+        </div>
+        ${oauthProviders.includes(p) ? `<button class="btn btn-secondary btn-sm" data-connect="${p}" type="button">${linked[p] ? 'Reconnect' : 'Connect'}</button>` : ''}
+      </div>
+    `).join('');
+    box.querySelectorAll('[data-connect]').forEach(b => b.addEventListener('click', () => startOAuth(b.dataset.connect)));
   }
 
   async function handleLogin(email, password) {
@@ -2222,25 +2402,7 @@
     }
 
     try {
-      let res;
-      try {
-        res = await VantageAPI.login(email, password);
-      } catch (err) {
-        const cleanEmail = (email || '').toLowerCase().trim();
-        const isDemo = (cleanEmail === 'demo' || cleanEmail === 'demo@vantage.ai' || cleanEmail === 'demo@vantage.com') && (password === 'vantage2026' || password === 'demo1234');
-        const isMaster = (cleanEmail === 'arka' || cleanEmail === 'arkadeb.mondal@example.com') && (password === 'arka1234');
-
-        if (isDemo || isMaster) {
-          const fallbackUser = isDemo
-            ? { id: 'usr_demo_creator', name: 'Arka Mondal (Demo)', email: 'demo@vantage.ai', tier: 'pro' }
-            : { id: 'usr_arka_master', name: 'Arka Mondal', email: 'arkadeb.mondal@example.com', tier: 'pro' };
-          const fallbackToken = 'vantage_demo_token_' + Date.now();
-          VantageAPI.setToken(fallbackToken);
-          res = { success: true, user: fallbackUser, profile: creatorProfile, token: fallbackToken };
-        } else {
-          throw err;
-        }
-      }
+      const res = await VantageAPI.login(email, password);
 
       if (res && res.user) {
         currentUser = res.user;
@@ -2251,10 +2413,10 @@
         updateCreatorPersonaChips();
         updateLiveClockAndGreeting();
         closeAuthScreen();
-        showToast(`Welcome, ${currentUser.name}! Vantage Virality OS is calibrated.`);
+        showToast(`Welcome, ${currentUser.name}.`);
       }
     } catch (err) {
-      showAuthAlert(err.message || 'Invalid credentials. Please use demo credentials: demo@vantage.ai / vantage2026');
+      showAuthAlert(err.message || 'Wrong email or password.');
     } finally {
       if (btn) {
         btn.disabled = false;
@@ -2415,13 +2577,13 @@
       if (progressFill) progressFill.style.width = `${step * 20}%`;
       if (stepCounter) stepCounter.textContent = `STEP ${step} OF 5`;
       if (prevBtn) prevBtn.style.display = step === 1 ? 'none' : 'block';
-      if (nextBtn) nextBtn.innerHTML = `<span>Continue</span> <svg class="lucide lucide-arrow-right" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="5" x2="19" y1="12" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>`;
+      if (nextBtn) nextBtn.innerHTML = `<span>Continue</span> <svg class="hgi hgi-arrow-right" viewBox="0 0 24 24" fill="none"><path d="M9.00005 6C9.00005 6 15 10.4189 15 12C15 13.5812 9 18 9 18" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></svg>`;
     } else {
       document.getElementById('onboarding-step-complete')?.classList.add('active');
       if (progressFill) progressFill.style.width = '100%';
       if (stepCounter) stepCounter.textContent = `CALIBRATION COMPLETE`;
       if (prevBtn) prevBtn.style.display = 'block';
-      if (nextBtn) nextBtn.innerHTML = `<span>Enter My Calibrated Dashboard</span> <svg class="lucide lucide-sparkles" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/></svg>`;
+      if (nextBtn) nextBtn.innerHTML = `<span>Enter My Calibrated Dashboard</span> <svg class="hgi hgi-sparkles" viewBox="0 0 24 24" fill="none"><path d="M15 2L15.5387 4.39157C15.9957 6.42015 17.5798 8.00431 19.6084 8.46127L22 9L19.6084 9.53873C17.5798 9.99569 15.9957 11.5798 15.5387 13.6084L15 16L14.4613 13.6084C14.0043 11.5798 12.4202 9.99569 10.3916 9.53873L8 9L10.3916 8.46127C12.4201 8.00431 14.0043 6.42015 14.4613 4.39158L15 2Z" stroke="currentColor" stroke-linejoin="round" stroke-width="1.5"/><path d="M7 12L7.38481 13.7083C7.71121 15.1572 8.84275 16.2888 10.2917 16.6152L12 17L10.2917 17.3848C8.84275 17.7112 7.71121 18.8427 7.38481 20.2917L7 22L6.61519 20.2917C6.28879 18.8427 5.15725 17.7112 3.70827 17.3848L2 17L3.70827 16.6152C5.15725 16.2888 6.28879 15.1573 6.61519 13.7083L7 12Z" stroke="currentColor" stroke-linejoin="round" stroke-width="1.5"/></svg>`;
 
       const selPlatforms = Array.from(document.querySelectorAll('#grid-content-types .onboard-tag-btn.selected')).map(b => b.textContent.trim());
       const selNiches = Array.from(document.querySelectorAll('#grid-niches .onboard-tag-btn.selected')).map(b => b.textContent.trim());
@@ -2503,7 +2665,7 @@
     const toast = document.createElement('div');
     toast.className = 'toast active';
     toast.innerHTML = `
-      <svg class="toast-icon lucide lucide-check-circle-2" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>
+      <svg class="hgi hgi-check-circle-2 toast-icon" viewBox="0 0 24 24" fill="none"><path d="M22 12C22 6.47715 17.5228 2 12 2C6.47715 2 2 6.47715 2 12C2 17.5228 6.47715 22 12 22C17.5228 22 22 17.5228 22 12Z" stroke="currentColor" stroke-width="1.5"/><path d="M8 12.5L10.5 15L16 9" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></svg>
       <span>${escapeHtml(msg)}</span>
     `;
     container.appendChild(toast);
@@ -2542,9 +2704,6 @@
   }
 
   function refreshLucideIcons() {
-    if (window.lucide && typeof window.lucide.createIcons === 'function') {
-      try { window.lucide.createIcons(); } catch (e) {}
-    }
   }
 
   // ================= 8. EVENT ATTACHMENTS =================
@@ -2563,11 +2722,11 @@
       activeEl?.classList.add('active');
     };
 
-    navTrending?.addEventListener('click', () => { setNavActive(navTrending); document.getElementById('section-trending')?.scrollIntoView({ behavior: 'smooth' }); });
-    navIdeas?.addEventListener('click', () => { setNavActive(navIdeas); document.getElementById('section-ideas')?.scrollIntoView({ behavior: 'smooth' }); });
-    navSearch?.addEventListener('click', () => { setNavActive(navSearch); document.getElementById('section-search')?.scrollIntoView({ behavior: 'smooth' }); });
-    navCompetitors?.addEventListener('click', () => { setNavActive(navCompetitors); document.getElementById('section-competitors')?.scrollIntoView({ behavior: 'smooth' }); });
-    navLibrary?.addEventListener('click', () => { setNavActive(navLibrary); document.getElementById('section-library')?.scrollIntoView({ behavior: 'smooth' }); });
+    navTrending?.addEventListener('click', () => { setNavActive(navTrending); revealSection('section-trending'); });
+    navIdeas?.addEventListener('click', () => { setNavActive(navIdeas); revealSection('section-ideas'); });
+    navSearch?.addEventListener('click', () => { setNavActive(navSearch); revealSection('section-search'); });
+    navCompetitors?.addEventListener('click', () => { setNavActive(navCompetitors); revealSection('section-competitors'); });
+    navLibrary?.addEventListener('click', () => { setNavActive(navLibrary); revealSection('section-library'); });
 
     // ScrollSpy: Automatically highlight active section in sidebar as user scrolls
     const sections = [
@@ -3034,7 +3193,7 @@
       if (box) {
         box.innerHTML = `
           <div style="color: var(--chart-1); font-weight: 600; display: flex; align-items: center; gap: 6px;">
-            <svg class="lucide lucide-check-circle-2" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>
+            <svg class="hgi hgi-check-circle-2" viewBox="0 0 24 24" fill="none"><path d="M22 12C22 6.47715 17.5228 2 12 2C6.47715 2 2 6.47715 2 12C2 17.5228 6.47715 22 12 22C17.5228 22 22 17.5228 22 12Z" stroke="currentColor" stroke-width="1.5"/><path d="M8 12.5L10.5 15L16 9" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></svg>
             <span>Connected to Live Multi-Tenant Database &bull; Latency: ${latency}ms</span>
           </div>
           <div style="font-size: 11px; color: var(--text-secondary); margin-top: 4px;">
@@ -3104,36 +3263,7 @@
     });
 
     // Auth Event Bindings
-    document.getElementById('btn-auth-1click-demo')?.addEventListener('click', () => {
-      document.getElementById('auth-input-email').value = 'demo@vantage.ai';
-      document.getElementById('auth-input-password').value = 'vantage2026';
-      handleLogin('demo@vantage.ai', 'vantage2026');
-    });
-
-    document.getElementById('btn-auth-autofill')?.addEventListener('click', () => {
-      document.getElementById('auth-input-email').value = 'demo@vantage.ai';
-      document.getElementById('auth-input-password').value = 'vantage2026';
-      showToast('Filled demo credentials: demo@vantage.ai / vantage2026');
-    });
-
-    document.getElementById('demo-pill-email')?.addEventListener('click', () => {
-      document.getElementById('auth-input-email').value = 'demo@vantage.ai';
-      showToast('Copied Demo User ID: demo@vantage.ai');
-    });
-
-    document.getElementById('demo-pill-pass')?.addEventListener('click', () => {
-      document.getElementById('auth-input-password').value = 'vantage2026';
-      showToast('Copied Demo Password: vantage2026');
-    });
-
-    document.getElementById('btn-close-auth-portal')?.addEventListener('click', () => {
-      const token = VantageAPI.getToken();
-      if (token) {
-        closeAuthScreen();
-      } else {
-        showToast('Please sign in or use 1-Click Demo to enter the dashboard.');
-      }
-    });
+    document.getElementById('btn-auth-1click-demo')?.addEventListener('click', handleGuest);
 
     document.getElementById('btn-auth-toggle-pass')?.addEventListener('click', () => {
       const passInput = document.getElementById('auth-input-password');
@@ -3232,7 +3362,10 @@
 
   // ================= 9. INITIALIZATION =================
   async function init() {
+    consumeOAuthRedirect();
+    document.querySelectorAll('.dash-tab').forEach(t => { t.onclick = () => showDashPane(t.dataset.pane); });
     bindAllEvents();
+    loadOAuthProviders();
     updateLiveClockAndGreeting();
     setInterval(updateLiveClockAndGreeting, 1000);
     setInterval(updateLiveRadarCountdown, 1000);
@@ -3260,6 +3393,8 @@
           if (session.profile) creatorProfile = session.profile;
           if (session.library && Array.isArray(session.library)) savedLibrary = session.library;
           updateHeaderAndSidebarUser();
+          renderConnectedAccounts();
+          renderProfileCard();
           updateCreatorPersonaChips();
           updateLiveClockAndGreeting();
           renderLibrarySection();

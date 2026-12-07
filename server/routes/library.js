@@ -41,7 +41,12 @@ async function handleLibrary(req, res) {
   }
 
   const user = getAuthenticatedUser(req);
-  const userId = user ? user.id : 'usr_arka_master';
+  if (!user) {
+    res.statusCode = 401;
+    res.end(JSON.stringify({ error: 'Sign in required' }));
+    return;
+  }
+  const userId = user.id;
 
   if (req.method === 'GET') {
     const items = db.getLibrary(userId);

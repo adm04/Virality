@@ -6,3 +6,6 @@ node_modules/
 *.log
 .vscode/
 .idea/
+
+# Local user database (emails, password hashes)
+data/

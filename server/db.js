@@ -10,6 +10,12 @@ const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
 
+// Signs session tokens and OAuth state. Set SESSION_SECRET in every deployment.
+const SECRET = process.env.SESSION_SECRET || (() => {
+  console.warn('[VantageDB] SESSION_SECRET is not set: using a random key, so sessions end when the server restarts.');
+  return crypto.randomBytes(32).toString('hex');
+})();
+
 class VantageDatabase {
   constructor() {
     this.dbPath = this._resolveDbPath();
@@ -82,7 +88,7 @@ class VantageDatabase {
       const defaultUser = {
         id: 'usr_arka_master',
         email: 'arkadeb.mondal@example.com',
-        password_hash: this.hashPassword('arka1234'),
+        password_hash: null, // sign in with OAuth; no password is published in source
         name: 'Arka Mondal',
         tier: 'pro',
         created_at: new Date().toISOString(),
@@ -92,7 +98,7 @@ class VantageDatabase {
       const demoUser = {
         id: 'usr_demo_creator',
         email: 'demo@vantage.ai',
-        password_hash: this.hashPassword('vantage2026'),
+        password_hash: null,
         name: 'Arka Mondal (Demo)',
         tier: 'pro',
         created_at: new Date().toISOString(),
@@ -200,35 +206,32 @@ Voiceover: "Comment 'AGENT' and I'll send you the open-source GitHub repo."`,
     return crypto.createHash('sha256').update(password + '_vantage_salt_2026').digest('hex');
   }
 
-  generateToken(user) {
-    const payload = {
-      userId: user.id,
-      email: user.email,
-      name: user.name,
-      tier: user.tier || 'pro',
-      exp: Date.now() + (30 * 24 * 60 * 60 * 1000) // 30 days
-    };
-    const str = Buffer.from(JSON.stringify(payload)).toString('base64');
-    const signature = crypto.createHmac('sha256', 'vantage_jwt_secret_key_2026').update(str).digest('hex');
-    return `${str}.${signature}`;
+  sign(payload) {
+    const str = Buffer.from(JSON.stringify(payload)).toString('base64url');
+    return `${str}.${crypto.createHmac('sha256', SECRET).update(str).digest('base64url')}`;
   }
 
-  verifyToken(token) {
+  unsign(token) {
     if (!token || typeof token !== 'string') return null;
+    const [str, sig] = token.split('.');
+    if (!str || !sig) return null;
+    const expected = Buffer.from(crypto.createHmac('sha256', SECRET).update(str).digest('base64url'));
+    const given = Buffer.from(sig);
+    if (given.length !== expected.length || !crypto.timingSafeEqual(given, expected)) return null;
     try {
-      const parts = token.split('.');
-      if (parts.length !== 2) return null;
-      const str = parts[0];
-      const signature = parts[1];
-      const expectedSig = crypto.createHmac('sha256', 'vantage_jwt_secret_key_2026').update(str).digest('hex');
-      if (signature !== expectedSig) return null;
-
-      const payload = JSON.parse(Buffer.from(str, 'base64').toString('utf8'));
-      if (payload.exp && payload.exp < Date.now()) return null;
-      return payload;
+      const payload = JSON.parse(Buffer.from(str, 'base64url').toString('utf8'));
+      return payload.exp && payload.exp < Date.now() ? null : payload;
     } catch (e) {
       return null;
     }
+  }
+
+  generateToken(user) {
+    return this.sign({ userId: user.id, exp: Date.now() + 30 * 24 * 60 * 60 * 1000 });
+  }
+
+  verifyToken(token) {
+    return this.unsign(token);
   }
 
   persist() {
@@ -246,13 +249,7 @@ Voiceover: "Comment 'AGENT' and I'll send you the open-source GitHub repo."`,
   findUserByEmail(email) {
     if (!email) return null;
     const clean = email.toLowerCase().trim();
-    if (clean === 'demo' || clean === 'demo@vantage.ai' || clean === 'demo@vantage.com') {
-      return this.data.users.find(u => u.email === 'demo@vantage.ai') || this.data.users[0] || null;
-    }
-    if (clean === 'arka' || clean === 'arkadeb' || clean === 'arkadeb.mondal@example.com') {
-      return this.data.users.find(u => u.email === 'arkadeb.mondal@example.com') || this.data.users[0] || null;
-    }
-    return this.data.users.find(u => u.email.toLowerCase() === clean) || null;
+    return this.data.users.find(u => (u.email || '').toLowerCase() === clean) || null;
   }
 
   findUserById(id) {
@@ -261,15 +258,14 @@ Voiceover: "Comment 'AGENT' and I'll send you the open-source GitHub repo."`,
   }
 
   createUser(name, email, password) {
-    const existing = this.findUserByEmail(email);
-    if (existing) throw new Error('An account with this email address already exists.');
+    if (email && this.findUserByEmail(email)) throw new Error('An account with this email address already exists.');
 
     const userId = `usr_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`;
     const newUser = {
       id: userId,
       name: (name || 'Creator').trim(),
-      email: email.toLowerCase().trim(),
-      password_hash: this.hashPassword(password),
+      email: email ? email.toLowerCase().trim() : null,
+      password_hash: password ? this.hashPassword(password) : null,
       tier: 'pro',
       created_at: new Date().toISOString(),
       last_login: new Date().toISOString()
@@ -301,13 +297,40 @@ Voiceover: "Comment 'AGENT' and I'll send you the open-source GitHub repo."`,
     return newUser;
   }
 
+  // --- OAuth ---
+  findUserByProvider(provider, id) {
+    return this.data.users.find(u => u.oauth && u.oauth[provider] === id) || null;
+  }
+
+  /** Sign in or link: provider id first, then verified email, else a new user. */
+  upsertOAuthUser(provider, info, linkTo = null) {
+    const owner = this.findUserByProvider(provider, info.id);
+    if (linkTo && owner && owner.id !== linkTo.id) throw new Error('ACCOUNT_LINKED_ELSEWHERE');
+    const user = linkTo || owner || (info.email && this.findUserByEmail(info.email))
+      || this.createUser(info.name || 'Creator', info.email, null);
+    user.oauth = { ...(user.oauth || {}), [provider]: info.id };
+    if (info.avatar && !user.avatar) user.avatar = info.avatar;
+    user.last_login = new Date().toISOString();
+    this.persist();
+    return user;
+  }
+
+  saveConnectedAccount(userId, provider, account) {
+    const profile = this.data.profiles[userId];
+    if (!profile) return;
+    profile.connected_accounts = {
+      ...(profile.connected_accounts || {}),
+      [provider]: { ...account, connected_at: new Date().toISOString() }
+    };
+    this.persist();
+  }
+
   // --- Profile Operations ---
   getProfile(userId) {
-    return this.data.profiles[userId] || this.data.profiles['usr_arka_master'] || null;
+    return this.data.profiles[userId] || null;
   }
 
   updateProfile(userId, profileData) {
-    if (!userId) userId = 'usr_arka_master';
     const current = this.getProfile(userId) || {};
     const updated = {
       ...current,
@@ -329,19 +352,16 @@ Voiceover: "Comment 'AGENT' and I'll send you the open-source GitHub repo."`,
 
   // --- Library Operations ---
   getLibrary(userId) {
-    if (!userId) userId = 'usr_arka_master';
     return this.data.library_items[userId] || [];
   }
 
   saveLibrary(userId, items) {
-    if (!userId) userId = 'usr_arka_master';
     this.data.library_items[userId] = Array.isArray(items) ? items : [];
     this.persist();
     return this.data.library_items[userId];
   }
 
   addLibraryItem(userId, item) {
-    if (!userId) userId = 'usr_arka_master';
     if (!this.data.library_items[userId]) {
       this.data.library_items[userId] = [];
     }
@@ -366,7 +386,6 @@ Voiceover: "Comment 'AGENT' and I'll send you the open-source GitHub repo."`,
   }
 
   deleteLibraryItem(userId, itemId) {
-    if (!userId) userId = 'usr_arka_master';
     if (!this.data.library_items[userId]) return false;
     const initialLen = this.data.library_items[userId].length;
     this.data.library_items[userId] = this.data.library_items[userId].filter(i => i.id !== itemId);
@@ -389,12 +408,10 @@ Voiceover: "Comment 'AGENT' and I'll send you the open-source GitHub repo."`,
 
   // --- API Key Manager ---
   getApiKeys(userId) {
-    if (!userId) userId = 'usr_arka_master';
     return this.data.api_keys[userId] || {};
   }
 
   saveApiKeys(userId, keys) {
-    if (!userId) userId = 'usr_arka_master';
     this.data.api_keys[userId] = {
       ...(this.data.api_keys[userId] || {}),
       ...keys,

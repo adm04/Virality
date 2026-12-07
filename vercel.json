@@ -5,8 +5,6 @@
     { "src": "style.css", "use": "@vercel/static" },
     { "src": "app.js", "use": "@vercel/static" },
     { "src": "favicon.svg", "use": "@vercel/static" },
-    { "src": "css/**", "use": "@vercel/static" },
-    { "src": "js/**", "use": "@vercel/static" },
     { "src": "go-viral/data/live_feed.json", "use": "@vercel/static" },
     { "src": "api/*.js", "use": "@vercel/node", "config": { "includeFiles": ["go-viral/data/live_feed.json"] } }
   ],
@@ -86,8 +84,6 @@
     { "src": "/style.css", "dest": "/style.css" },
     { "src": "/app.js", "dest": "/app.js" },
     { "src": "/favicon.svg", "dest": "/favicon.svg" },
-    { "src": "/css/(.*)", "dest": "/css/$1" },
-    { "src": "/js/(.*)", "dest": "/js/$1" },
     { "src": "/go-viral/data/live_feed.json", "dest": "/go-viral/data/live_feed.json" },
     { "src": "/", "dest": "/index.html" },
     { "src": "/(.*)", "dest": "/index.html" }

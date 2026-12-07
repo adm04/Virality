@@ -6,6 +6,7 @@
  */
 
 const db = require('../db');
+const { handleOAuth } = require('../oauth');
 
 function parseBody(req) {
   return new Promise((resolve) => {
@@ -60,6 +61,9 @@ async function handleAuth(req, res, subPath = '') {
 
   const url = new URL(req.url, `http://${req.headers.host || 'localhost'}`);
   const action = subPath || url.pathname.replace(/^\/api\/auth\/?/, '') || 'me';
+
+  // OAuth: /providers, /oauth/:provider/start, /oauth/:provider/callback
+  if (await handleOAuth(req, res, action, getAuthenticatedUser(req))) return;
 
   // 1. POST /api/auth/register
   if (action === 'register' && req.method === 'POST') {
@@ -118,7 +122,7 @@ async function handleAuth(req, res, subPath = '') {
       }
 
       const user = db.findUserByEmail(email);
-      if (!user || user.password_hash !== db.hashPassword(password)) {
+      if (!user || !user.password_hash || user.password_hash !== db.hashPassword(password)) {
         res.statusCode = 401;
         res.end(JSON.stringify({ error: 'Invalid email or password.' }));
         return;
@@ -154,7 +158,9 @@ async function handleAuth(req, res, subPath = '') {
 
   // 3. POST /api/auth/guest (Instant Demo Login)
   if (action === 'guest' && req.method === 'POST') {
-    const defaultUser = db.findUserByEmail('arkadeb.mondal@example.com') || db.data.users[0];
+    // Every guest gets a fresh, isolated account.
+    const defaultUser = db.createUser('Guest', null, null);
+    defaultUser.tier = 'guest';
     const token = db.generateToken(defaultUser);
     const profile = db.getProfile(defaultUser.id);
     const library = db.getLibrary(defaultUser.id);
@@ -180,20 +186,8 @@ async function handleAuth(req, res, subPath = '') {
   if (action === 'me' && req.method === 'GET') {
     const user = getAuthenticatedUser(req);
     if (!user) {
-      // Return guest profile fallback
-      const guestUser = db.data.users[0];
-      const guestProfile = db.getProfile(guestUser.id);
-      res.statusCode = 200;
-      res.end(JSON.stringify({
-        authenticated: false,
-        user: {
-          id: guestUser.id,
-          name: guestUser.name,
-          email: guestUser.email,
-          tier: 'guest'
-        },
-        profile: guestProfile
-      }, null, 2));
+      res.statusCode = 401;
+      res.end(JSON.stringify({ authenticated: false }));
       return;
     }
 
@@ -209,6 +203,8 @@ async function handleAuth(req, res, subPath = '') {
         name: user.name,
         email: user.email,
         tier: user.tier,
+        avatar: user.avatar || null,
+        providers: Object.keys(user.oauth || {}),
         last_login: user.last_login
       },
       profile,
