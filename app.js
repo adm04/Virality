@@ -756,6 +756,26 @@
     `).join('');
   }
 
+  // --- Live Instagram outliers from go-viral (written daily by GitHub Actions) ---
+  async function loadLiveOutliers() {
+    try {
+      const res = await fetch('go-viral/data/live_feed.json', { cache: 'no-store' });
+      if (!res.ok) return;
+      const feed = await res.json();
+      // Never show sample data from a --mock run as if it were live.
+      if (feed.mock || !Array.isArray(feed.trends) || feed.trends.length === 0) return;
+      const live = feed.trends.filter(t => t && t.id && t.topic);
+      const known = new Set(live.map(t => t.id));
+      VantageTrendsData.SEED_TRENDS = [
+        ...live,
+        ...VantageTrendsData.SEED_TRENDS.filter(t => !known.has(t.id))
+      ];
+      renderTrendingSection();
+    } catch (e) {
+      // No feed yet (first deploy, or opened from disk): seed trends stay as they are.
+    }
+  }
+
   // --- Section 1: Trending For You ---
   function renderTrendingSection() {
     const container = document.getElementById('trending-cards-container');
@@ -807,12 +827,13 @@
             <span class="platform-pill ${t.platform}">${escapeHtml(t.platformName)}</span>
             <div class="score-badge tier-viral">
               <span class="score-val">${t.outlierScore || 94}</span>
-              <span class="score-tag">EXPLOSIVE</span>
+              <span class="score-tag">${t.live ? 'LIVE' : 'EXPLOSIVE'}</span>
             </div>
           </div>
 
           <h3 class="trend-topic-title">${escapeHtml(t.topic)}</h3>
           <div class="trend-hook-preview">"${escapeHtml(t.title)}"</div>
+          ${t.live && t.url ? `<a class="trend-live-source" href="${escapeHtml(t.url)}" target="_blank" rel="noopener" onclick="event.stopPropagation()" style="display:block; font-size:12px; color:var(--text-secondary); margin:-4px 0 10px;">${escapeHtml(t.channel_handle || '')} · ${escapeHtml(t.published || '')} · View on Instagram ↗</a>` : ''}
 
           <div class="trend-metrics-row">
             <div class="metric-item">
@@ -3217,6 +3238,7 @@
     setInterval(updateLiveRadarCountdown, 1000);
     updateCreatorPersonaChips();
     renderTrendingSection();
+    loadLiveOutliers();
     renderTopicDropdownList();
     renderNicheDropdownList();
     renderSearchSection();

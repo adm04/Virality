@@ -7,7 +7,8 @@
     { "src": "favicon.svg", "use": "@vercel/static" },
     { "src": "css/**", "use": "@vercel/static" },
     { "src": "js/**", "use": "@vercel/static" },
-    { "src": "api/*.js", "use": "@vercel/node" }
+    { "src": "go-viral/data/live_feed.json", "use": "@vercel/static" },
+    { "src": "api/*.js", "use": "@vercel/node", "config": { "includeFiles": ["go-viral/data/live_feed.json"] } }
   ],
   "routes": [
     {
@@ -87,6 +88,7 @@
     { "src": "/favicon.svg", "dest": "/favicon.svg" },
     { "src": "/css/(.*)", "dest": "/css/$1" },
     { "src": "/js/(.*)", "dest": "/js/$1" },
+    { "src": "/go-viral/data/live_feed.json", "dest": "/go-viral/data/live_feed.json" },
     { "src": "/", "dest": "/index.html" },
     { "src": "/(.*)", "dest": "/index.html" }
   ]

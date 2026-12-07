@@ -5,6 +5,13 @@
 
 niche: "UI/UX design tips"
 
+# How picks appear on the Vantage dashboard (repo root). niche_id must match one
+# of the dashboard's genre filters: ai, technology, business, finance, fitness,
+# marketing, design, gaming, fmcg, lifestyle-women, lifestyle-men, lifestyle.
+web_feed:
+  niche_id: design
+  niche_name: "UI/UX Design"
+
 # Creators to track (handles without @). Mix big + small/mid accounts —
 # small accounts going viral are often the best ideas to copy.
 accounts:

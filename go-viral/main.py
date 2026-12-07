@@ -27,6 +27,7 @@ from src.scoring import pick_viral, score
 from src.scraper import fetch_posts
 from src.state import load_seen, save_seen
 from src.telegram_sender import TelegramSender
+from src.web_feed import write_feed
 
 ROOT = Path(__file__).parent
 SEEN_FILE = ROOT / "data" / "seen.json"
@@ -39,6 +40,7 @@ def main() -> None:
     ap.add_argument("--dry-run", action="store_true", help="print messages instead of sending")
     ap.add_argument("--config", default=str(ROOT / "config.yaml"))
     ap.add_argument("--export", help="also write scored posts to this JSON file")
+    ap.add_argument("--web-feed", help="also write today's picks + AI briefs as dashboard JSON")
     args = ap.parse_args()
 
     load_dotenv(ROOT / ".env")
@@ -69,8 +71,15 @@ def main() -> None:
     tg.send_header(cfg["niche"], len(picks), len(posts))
 
     gemini_key = os.getenv("GEMINI_API_KEY")
+    analyses = []
     for rank, p in enumerate(picks, 1):
-        tg.send_pick(rank, p, analyse(p, cfg, gemini_key))
+        a = analyse(p, cfg, gemini_key)
+        analyses.append(a)
+        tg.send_pick(rank, p, a)
+
+    if args.web_feed:
+        write_feed(Path(args.web_feed), picks, analyses, cfg, len(posts), mock=args.mock)
+        logging.info("Wrote dashboard feed -> %s", args.web_feed)
 
     if not args.mock and not args.dry_run:
         save_seen(SEEN_FILE, seen, [p.shortcode for p in picks])

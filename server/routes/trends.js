@@ -6,6 +6,8 @@
  */
 
 const https = require('https');
+const fs = require('fs');
+const path = require('path');
 
 function parseBody(req) {
   return new Promise((resolve) => {
@@ -140,6 +142,19 @@ const REAL_YOUTUBE_OUTLIERS = [
   }
 ];
 
+// Real Instagram outliers written daily by go-viral (python main.py --web-feed).
+const LIVE_FEED_FILE = path.join(__dirname, '..', '..', 'go-viral', 'data', 'live_feed.json');
+
+function loadLiveFeed() {
+  try {
+    const feed = JSON.parse(fs.readFileSync(LIVE_FEED_FILE, 'utf8'));
+    if (feed.mock || !Array.isArray(feed.trends)) return { trends: [] };
+    return feed;
+  } catch (e) {
+    return { trends: [] };
+  }
+}
+
 async function handleTrends(req, res, subPath = '') {
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
@@ -157,14 +172,25 @@ async function handleTrends(req, res, subPath = '') {
 
   // 1. GET /api/trends/feed or /api/trends/youtube
   if (action === 'feed' || action === 'youtube' || action === '') {
+    const live = loadLiveFeed();
+    const trends = [...live.trends, ...REAL_YOUTUBE_OUTLIERS];
     res.statusCode = 200;
     res.end(JSON.stringify({
       success: true,
-      last_sync: new Date().toISOString(),
+      last_sync: live.generated_at || new Date().toISOString(),
       sync_interval_mins: 120,
-      total_outliers: REAL_YOUTUBE_OUTLIERS.length,
-      trends: REAL_YOUTUBE_OUTLIERS
+      live_outliers: live.trends.length,
+      total_outliers: trends.length,
+      trends
     }, null, 2));
+    return;
+  }
+
+  // GET /api/trends/live: only the real Instagram outliers found by go-viral
+  if (action === 'live') {
+    const live = loadLiveFeed();
+    res.statusCode = 200;
+    res.end(JSON.stringify({ success: true, ...live }, null, 2));
     return;
   }
 

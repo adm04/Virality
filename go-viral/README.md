@@ -48,10 +48,17 @@ Runs Apify + Gemini and prints the output instead of messaging Telegram, exporti
 
 ## 4. Run daily on GitHub Actions
 
-1. Repo → **Settings → Secrets and variables → Actions → New repository secret**: add all four keys.
-2. Repo → **Settings → Actions → General → Workflow permissions**: enable **Read and write permissions**.
-3. Repo → **Actions** tab → **Daily viral digest → Run workflow** to test immediately.
-4. Runs automatically every day at **08:47 IST** (`03:17 UTC` in `.github/workflows/daily.yml`).
+go-viral now lives inside the **Virality** repo, so the workflow and secrets belong to that repo.
+
+1. Virality repo → **Settings → Secrets and variables → Actions → New repository secret**: add all four keys.
+2. Virality repo → **Settings → Actions → General → Workflow permissions**: enable **Read and write permissions**.
+3. **Actions** tab → **Daily viral digest (go-viral) → Run workflow** to test immediately.
+4. Runs automatically every day at **08:47 IST** (`03:17 UTC` in `.github/workflows/go-viral-daily.yml` at the repo root).
+
+Each run also writes `data/live_feed.json` (`--web-feed`). The Vantage dashboard reads it and shows the picks
+as **LIVE** cards at the top of "Trending For You", with the AI brief, and the workflow redeploys the site.
+Set `web_feed.niche_id` in `config.yaml` to the dashboard genre the picks should appear under.
+Feeds from `--mock` runs are never shown as live.
 
 ## Tuning (`config.yaml`)
 
