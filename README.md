@@ -1,14 +1,14 @@
 <div align="center">
 
-# Vantage Virality OS V2 — Creator Onboarding & Continuous Trend Intelligence
+# Virality — Creator Onboarding & Outlier Intelligence
 
-**An ultra-modern, high-converting creator operating system engineered for top-tier creators to calibrate, reverse-engineer, and optimize viral hooks.**
+**A creator operating system engineered to find outlier videos in your niche, reverse-engineer viral hooks, and turn them into scripts.**
 
-[![License](https://img.shields.io/badge/license-MIT-8B7CF6?style=for-the-badge)](LICENSE)
-[![Backend](https://img.shields.io/badge/backend-Node.js%20%7C%20PowerShell-339933?style=for-the-badge&logo=node.js&logoColor=white)](https://nodejs.org)
-[![Icons](https://img.shields.io/badge/icons-Lucide-FFB454?style=for-the-badge&logo=lucide&logoColor=black)](https://lucide.dev)
+[![License](https://img.shields.io/badge/license-MIT-2b7a8f?style=for-the-badge)](#license)
+[![Backend](https://img.shields.io/badge/backend-Node.js-339933?style=for-the-badge&logo=node.js&logoColor=white)](https://nodejs.org)
+[![Deploy](https://img.shields.io/badge/deploy-Vercel-000000?style=for-the-badge&logo=vercel&logoColor=white)](vercel.json)
 
-[Explore Features](#-features) &bull; [Project Architecture](#-project-architecture) &bull; [Backend API](#-backend-rest-api) &bull; [Getting Started](#-getting-started-locally)
+[Explore Features](#features) &bull; [Project Architecture](#project-architecture) &bull; [Backend REST API](#backend-rest-api) &bull; [Getting Started](#getting-started-locally)
 
 ---
 
@@ -16,7 +16,7 @@
 
 ## Overview
 
-**Vantage Virality OS** is an elite creator intelligence suite designed to eliminate guesswork in video production and social storytelling. Built with a luxury light SaaS aesthetic, tactile glassmorphism, and bold typographic hierarchy, Vantage helps creators reverse-engineer viral momentum across **YouTube Long-form, Shorts, Instagram Reels, TikTok, Podcasts, and X**.
+**Virality** (`Virality OS`) is a creator intelligence workspace for finding what is breaking out in your niche and turning those patterns into your next video. It supports **YouTube Long-form, YouTube Shorts, Instagram Reels, TikTok, Podcasts, and X**, pairing a zero-dependency Node.js backend (and Vercel serverless functions) with live creator data, AI hook/script tooling, and an automated Instagram viral radar (`go-viral/`).
 
 ---
 
@@ -24,47 +24,62 @@
 
 ```
 Virality/
-├── package.json                     # NPM project config & launch scripts
-├── README.md                        # Documentation & setup guide
-├── .env.example                     # Environment variable template
-├── server.js                        # Root entry point delegating to server/
-├── server.ps1                       # Native PowerShell fallback server
+├── index.html                        # Main Creator Dashboard UI
+├── style.css                         # Dashboard design system & responsive layout
+├── app.js                            # Client application engine, state & UI controller
+├── favicon.svg                       # Brand icon
+├── vendor/                           # Vendored client assets (ECharts)
+├── package.json                      # NPM scripts & test dependencies
+├── vercel.json                       # Vercel static + serverless routing config
+├── .env.example                      # Environment variable & OAuth template
+├── playwright.config.cjs             # Playwright UI & accessibility test config
 │
-├── server/                          # Node.js Backend Service
-│   ├── server.js                    # HTTP server & static file dispatcher
-│   ├── routes/                      # Modular REST API route handlers
-│   │   ├── health.js                # GET /api/health (telemetry & system status)
-│   │   ├── profile.js               # GET/POST /api/profile (creator profile)
-│   │   ├── library.js               # GET/POST /api/library (production library CRUD)
-│   │   └── trends.js                # POST /api/score (virality diagnostic scoring)
-│   └── data/                        # Persistent JSON Storage
-│       ├── creator_profile.json     # Saved creator preferences
-│       └── content_library.json     # Saved production library
+├── server/                           # Node.js Backend Service
+│   ├── server.js                     # HTTP server, API router & static file server
+│   ├── db.js                         # Embedded JSON database engine & token signing
+│   ├── ai-engine.js                  # Multi-provider AI ideation, scoring & scripts
+│   ├── live.js                       # Live YouTube, Apify IG & Gemini video analysis
+│   ├── oauth.js                      # Google, YouTube, GitHub & Instagram OAuth
+│   └── routes/                       # Modular REST API route handlers
+│       ├── health.js                 # GET /api/health
+│       ├── auth.js                   # /api/auth/* (login, register, guest, OAuth)
+│       ├── profile.js                # GET/POST /api/profile
+│       ├── library.js                # GET/POST/DELETE /api/library
+│       ├── ai.js                     # POST /api/ai/* & /api/score
+│       ├── trends.js                 # GET/POST /api/trends/*
+│       └── live.js                   # /api/live/* (creator stats, analysis, image proxy)
 │
-├── css/                             # Stylesheets
-│   └── style.css                    # Luxury light SaaS design system & components
+├── api/                              # Vercel Serverless Function entry points
+│   ├── ai.js, auth.js, health.js, library.js, live.js, profile.js, score.js, trends.js
 │
-├── js/                              # Modular Frontend Logic
-│   ├── config.js                    # Storage keys, schemas & default state
-│   ├── trends-data.js               # Multi-niche seed trend dataset & 12 creative angles
-│   ├── scorer.js                    # 7-signal formula & real-time hook diagnostic
-│   ├── api-client.js                # Client REST API handler with offline fallback
-│   └── app.js                       # Main application lifecycle & UI controller
+├── data/                             # Local persistent JSON store (gitignored)
+│   └── virality_database.json        # Auto-created users, profiles, library & keys
 │
-└── index.html                       # Main Creator Dashboard UI
+├── go-viral/                         # Automated Python IG viral radar & Telegram digest
+│   ├── main.py                       # Daily scraper, outlier scorer & Gemini brief generator
+│   ├── config.yaml                   # Accounts, hashtags & scoring thresholds
+│   ├── data/live_feed.json           # Live IG picks surfaced in the dashboard
+│   └── README.md                     # Setup guide for go-viral & GitHub Actions
+│
+└── tests/                            # Automated unit & browser tests
+    ├── auth.test.cjs                 # Auth, token & library isolation tests
+    ├── live.test.cjs                 # Live YouTube/Apify/Gemini integration tests
+    ├── ui.spec.cjs                   # Playwright layout & responsive UI checks
+    ├── a11y.spec.cjs                 # Axe accessibility checks
+    └── live.spec.cjs                 # Playwright live data UI checks
 ```
 
 ---
 
 ## Features
 
-- **5-Step Creator Calibration Wizard**: Personas tailored by platform, niche, age group, geography, language, and monetization goals.
-- **7-Signal Opportunity Engine**: Algorithmic scoring evaluating momentum, engagement, search demand, outlier performance, freshness, competition supply, and audience relevance.
-- **12-Angle Creative Studio**: Instant generation across Educational, Controversial, Storytelling, Beginner, Expert, Myth-Busting, Listicle, Case Study, Personal Story, Hot Take, Step-by-Step Tutorial, and News Reaction.
-- **6-Stage Production Kanban & List System**: Manage workflow through Ideas, Researching, Scripted, Filming, Editing, and Published stages with instant persistence and JSON export/import.
-- **Real-Time Virality Diagnostic Scorer**: Live hook analysis calculating Curiosity Gap, Stakes/Conflict, and Algorithmic Velocity with loss-aversion word and pacing detection.
-- **Zero-Dependency Backend**: Pure Node.js (`http`, `fs`, `path`) REST API service with automated `localStorage` offline fallback.
-- **PowerShell Server Alternative**: Native `.NET HttpListener` server (`server.ps1`) for Windows environments without Node.js installed.
+- **Creator Calibration Wizard**: 5-step onboarding tailored by platform, niche, age range, country, language, and content goals.
+- **Outliers & Live Trend Radar**: Surfaces outlier videos across niches, combining seed benchmarks with live YouTube Data API v3, Apify public Instagram scraping, and daily `go-viral` Instagram picks (`go-viral/data/live_feed.json`).
+- **AI Ideas & 12-Angle Studio**: Generates tailored video concepts and hooks across 12 creative angles plus full production scripts in Script Studio.
+- **Competitor Radar & Channel Scanner**: Tracks creator baselines and flags posts outperforming a channel's median views.
+- **Hook Scorer & Video Analyzer**: Scores hooks in real time and analyzes video URLs with Gemini for transcripts, hooks, and pacing structure.
+- **6-Stage Content Library**: Manage ideas through Ideas, Researching, Scripted, Filming, Editing, and Published stages with per-user persistence and JSON backup.
+- **Multi-User Auth & OAuth**: Email/password sign-in, isolated Guest sessions, and OAuth support for Google, YouTube, GitHub, and Instagram.
 
 ---
 
@@ -72,33 +87,48 @@ Virality/
 
 | Method | Endpoint | Description |
 | :--- | :--- | :--- |
-| `GET` | `/api/health` | Service telemetry, server uptime, and timestamp |
-| `GET` | `/api/profile` | Retrieve saved creator profile configuration |
-| `POST` | `/api/profile` | Save or update creator profile configuration |
-| `GET` | `/api/library` | Retrieve saved content production library ideas |
-| `POST` | `/api/library` | Upsert single idea or sync entire library array |
-| `POST` | `/api/score` | Run algorithmic diagnostic scoring on a hook text |
+| `GET` | `/api/health` | Service status, uptime, and timestamp |
+| `GET` / `POST` | `/api/auth/*` | Auth providers, login, register, guest session, `/api/auth/me`, and OAuth flows |
+| `GET` / `POST` | `/api/profile` | Retrieve or update the signed-in creator profile |
+| `GET` / `POST` / `DELETE` | `/api/library` | Retrieve, upsert/sync, or delete content library items |
+| `POST` | `/api/ai/generate-angles` | Generate multi-angle content ideas for a topic and niche |
+| `POST` | `/api/ai/score-hook` | Score a hook (also aliased at `POST /api/score`) |
+| `POST` | `/api/ai/generate-script` | Generate a structured video script |
+| `GET` / `POST` | `/api/trends/*` | Trend feed and channel outlier endpoints |
+| `GET` / `POST` | `/api/live/*` | Live source status, creator lookup, video analysis, and image proxy |
 
 ---
 
 ## Getting Started Locally
 
-### Option 1: Node.js Backend Server (Recommended)
+### Prerequisites
+- [Node.js](https://nodejs.org) (v18+ recommended)
+
+### 1. Configure Environment (Optional)
+Copy `.env.example` to `.env` and add your keys (`SESSION_SECRET`, `YOUTUBE_API_KEY`, `APIFY_TOKEN`, `GEMINI_API_KEY` / `LLM_API_KEY`, and any OAuth credentials). Without external API keys, the dashboard runs in demo/offline mode with built-in seed data.
+
 ```bash
-# Start backend server on http://localhost:3000
-npm start
+cp .env.example .env
+```
+
+### 2. Start the Server
+```bash
+# Start backend & frontend on http://localhost:3000
+npm run dev
 # or
 node server/server.js
 ```
 
-### Option 2: PowerShell Native Server (Windows without Node)
-```powershell
-# Run native PowerShell server on http://localhost:3000
-.\server.ps1
+### 3. Run Tests
+```bash
+# Unit & API tests (Node test runner)
+npm test
+
+# Browser UI & accessibility tests (Playwright + Chrome)
+npm run test:ui
 ```
 
-### Option 3: Direct Static File Execution
-Open `index.html` directly in any web browser (`file:///.../index.html`). The app operates with 100% full feature parity using client-side `localStorage`.
+For the automated Instagram-to-Telegram radar, see [go-viral/README.md](go-viral/README.md).
 
 ---
 
@@ -106,13 +136,13 @@ Open `index.html` directly in any web browser (`file:///.../index.html`). The ap
 
 | Shortcut | Action |
 | :--- | :--- |
-| <kbd>⌘</kbd> + <kbd>K</kbd> / <kbd>Ctrl</kbd> + <kbd>K</kbd> | Focus global search & filters |
-| <kbd>N</kbd> | Open AI Virality Scorer modal |
-| <kbd>S</kbd> | Trigger Live 24/7 Trend Radar Sync |
-| <kbd>Esc</kbd> | Close active modal, drawer, or dropdown |
+| <kbd>⌘</kbd> + <kbd>K</kbd> / <kbd>Ctrl</kbd> + <kbd>K</kbd> | Focus global search |
+| <kbd>⌘</kbd> + <kbd>B</kbd> / <kbd>Ctrl</kbd> + <kbd>B</kbd> | Toggle sidebar |
+| <kbd>N</kbd> | Open Hook Scorer modal |
+| <kbd>Esc</kbd> | Close active modal or drawer |
 
 ---
 
 ## License
 
-This project is licensed under the [MIT License](LICENSE).
+This project is licensed under the MIT License (`package.json`).

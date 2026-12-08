@@ -1,6 +1,6 @@
 /**
  * ============================================================================
- * VANTAGE VIRALITY OS — DURABLE DATABASE ENGINE
+ * VIRALITY OS — DURABLE DATABASE ENGINE
  * Multi-Tenant, Multi-Collection Embedded Database with Atomic Persistence
  * Compatible with Local File Storage and Cloud / Serverless /tmp Environments
  * ============================================================================
@@ -12,7 +12,7 @@ const crypto = require('crypto');
 
 // Signs session tokens and OAuth state. Set SESSION_SECRET in every deployment.
 const SECRET = process.env.SESSION_SECRET || (() => {
-  console.warn('[VantageDB] SESSION_SECRET is not set: using a random key, so sessions end when the server restarts.');
+  console.warn('[ViralityDB] SESSION_SECRET is not set: using a random key, so sessions end when the server restarts.');
   return crypto.randomBytes(32).toString('hex');
 })();
 
@@ -43,13 +43,13 @@ class VantageDatabase {
 
     if (isServerless) {
       try {
-        const tmpDir = path.join(os.tmpdir(), 'vantage_data');
+        const tmpDir = path.join(os.tmpdir(), 'virality_data');
         if (!fs.existsSync(tmpDir)) {
           fs.mkdirSync(tmpDir, { recursive: true });
         }
-        return path.join(tmpDir, 'vantage_database.json');
+        return path.join(tmpDir, 'virality_database.json');
       } catch (err) {
-        return path.join(os.tmpdir(), 'vantage_database.json');
+        return path.join(os.tmpdir(), 'virality_database.json');
       }
     }
 
@@ -58,12 +58,12 @@ class VantageDatabase {
       if (!fs.existsSync(localDataDir)) {
         fs.mkdirSync(localDataDir, { recursive: true });
       }
-      return path.join(localDataDir, 'vantage_database.json');
+      return path.join(localDataDir, 'virality_database.json');
     } catch (e) {
       try {
-        const tmpDir = path.join(os.tmpdir(), 'vantage_data');
+        const tmpDir = path.join(os.tmpdir(), 'virality_data');
         if (!fs.existsSync(tmpDir)) fs.mkdirSync(tmpDir, { recursive: true });
-        return path.join(tmpDir, 'vantage_database.json');
+        return path.join(tmpDir, 'virality_database.json');
       } catch (err) {
         return null;
       }
@@ -79,7 +79,7 @@ class VantageDatabase {
         const parsed = JSON.parse(content);
         this.data = { ...this.data, ...parsed };
       } catch (err) {
-        console.warn('[VantageDB] Read error, creating fresh state:', err.message);
+        console.warn('[ViralityDB] Read error, creating fresh state:', err.message);
       }
     }
 
@@ -97,7 +97,7 @@ class VantageDatabase {
 
       const demoUser = {
         id: 'usr_demo_creator',
-        email: 'demo@vantage.ai',
+        email: 'demo@virality.ai',
         password_hash: null,
         name: 'Arka Mondal (Demo)',
         tier: 'pro',
@@ -241,7 +241,7 @@ Voiceover: "Comment 'AGENT' and I'll send you the open-source GitHub repo."`,
       fs.writeFileSync(tempPath, JSON.stringify(this.data, null, 2), 'utf8');
       fs.renameSync(tempPath, this.dbPath);
     } catch (e) {
-      console.warn('[VantageDB] Persist warning (falling back to memory):', e.message);
+      console.warn('[ViralityDB] Persist warning (falling back to memory):', e.message);
     }
   }
 
